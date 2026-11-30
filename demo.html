@@ -177,7 +177,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 <div class="app">
 <aside class="side">
 <div style="padding:4px 8px"><svg viewBox="0 0 316 100" style="width:130px;display:block" role="img" aria-label="RUMMO."><g transform="scale(.916)"><g transform="translate(4 92) skewX(-12)" font-family="Anton,Impact,sans-serif" font-size="100"><text class="lt" style="animation-delay:0.10s" x="0" fill="#fff">R</text><text class="lt" style="animation-delay:0.20s" x="48.7" fill="#fff">U</text><text class="lt" style="animation-delay:0.30s" x="97" fill="#fff">M</text><text class="lt" style="animation-delay:0.40s" x="172.6" fill="#fff">M</text><text class="lt" style="animation-delay:0.50s" x="248.2" fill="#fff">O</text></g><circle class="lo" cx="322" cy="84" r="10" fill="#D9F301"/></g></svg><div style="font-size:12px;font-weight:600;opacity:.8;margin-top:4px">Gestão estratégica para organizações sociais</div><div id="orgname" style="font-size:18px;font-weight:800;line-height:1.2;margin-top:14px"></div></div>
-<div class="meta" id="orgmeta"></div>
+<div class="meta" id="orgmeta"></div><div class="meta" style="display:flex;gap:12px;flex-wrap:wrap"><a href="#" data-go="cad" style="color:#D9F301;font-weight:700;text-decoration:none">Editar nome</a><button data-act="criar" style="all:unset;cursor:pointer;color:#fff;opacity:.85;font-weight:600">Nova organização</button></div>
 <div class="prog"><div id="lvl"></div><div class="row between" style="margin-top:10px;border-top:1px solid rgba(255,255,255,.15);padding-top:8px"><span style="font-size:12.5px;font-weight:600;opacity:.85">Planejamento concluído</span><b id="pg" style="font-size:18px">0%</b></div><div class="bar" style="height:5px"><i id="pgb" style="width:0"></i></div></div>
 <nav class="nav" id="nav"></nav>
 <div class="foot">Protótipo de demonstração. As respostas ficam salvas só neste navegador.</div>
@@ -360,7 +360,7 @@ function renderNav(){const p=xp(),N=niveis(),i=nivelIx(p),n=N[i],nx=N[i+1];
 function go(id){UI.step=id;saveUI();render();window.scrollTo({top:0});$('#ai').classList.remove('open')}
 function render(){renderNav();const s=STEPS.find(x=>x.id===UI.step)||STEPS[0];let h;
  h=s.id==='painel'?rPainel():s.id==='rev'?rRev():s.id==='docs'?rDocs():s.id==='lib'?rLib():rStep(s);
- $('#main').innerHTML=(S.demo?`<div class="card" style="padding:10px 16px;margin-top:0;background:var(--bege-s);border-color:var(--bege)"><span class="mini"><b>Organização de exemplo (fictícia).</b> Explorem à vontade; para usar com a sua, vão ao Painel e comecem em branco.</span></div>`:'')+h;renderAI()}
+ $('#main').innerHTML=(S.demo?`<div class="card" style="padding:10px 16px;margin-top:0;background:var(--bege-s);border-color:var(--bege)"><span class="mini"><b>Organização de exemplo (fictícia).</b> Explorem à vontade ou criem a de vocês e façam o planejamento do zero.</span> <button class="btn p" data-act="criar" style="margin-left:8px;padding:6px 14px;min-height:0">Criar a minha organização</button></div>`:'')+h;renderAI()}
 function rStep(s){const bl=[...s.blocks,{t:'Confirmar etapa',render:'rConf'}];const i=Math.min(UI.blk[s.id]||0,bl.length-1),b=bl[i];
  let h=`<div class="crumb">${esc(s.nome)} · ${esc(s.sub)}</div><h1>${esc(b.t)}</h1>`;
  if(i===0)h+=`<div class="card" style="background:var(--bege-s);border-color:var(--bege)"><b>Objetivo desta etapa.</b> ${esc(s.obj)}</div>`;
@@ -491,7 +491,7 @@ function renderAI(){const s=STEPS.find(x=>x.id===UI.step)||STEPS[0];const ins=in
  $('#ai').innerHTML=`<div class="row between"><h2><span class="av"><svg viewBox="0 0 120 120" width="24" height="24" aria-hidden="true"><use href="#marca" style="color:#fff"/></svg></span>Ben, o consultor</h2><button class="btn s g" data-act="closeai" aria-label="Fechar">✕</button></div><p class="hint" style="margin-top:0">Facilitador, não autoridade: aponta padrões, contradições e lacunas. Quem decide são vocês.</p>
  ${val?`<div class="ins" style="border-left:4px solid var(--roxo2)"><div><span class="mini" style="opacity:.8">Valor de ${esc(ORG())} em jogo nesta etapa</span><br><b>${esc(val.n)}</b>${val.d?`<br><span class="hint">${esc(val.d)}</span>`:''}</div></div>`:''}
  ${(s.id==='painel'||s.id==='rev'?ins:here).map(insHTML).join('')||`<div class="ins"><div class="hint">Nada a apontar por enquanto.</div></div>`}
- ${s.blocks||s.id==='rev'?`<div style="margin-top:16px"><h3 style="font-size:15px">Leitura aprofundada do Ben</h3><p class="hint">Com IA, o Ben lê as respostas à luz da missão e dos valores de ${esc(ORG())} e devolve interpretações, perguntas e riscos.</p>${SAMPLE?`<button class="btn d s" data-act="askai" ${aiBusy?'disabled':''}>${aiBusy?'Analisando…':'Pedir a leitura do Ben'}</button>`:'<p class="hint">A leitura com IA fica disponível quando a plataforma é aberta no Claude.</p>'}<div class="out" id="aiout" ${ia?'':'style="display:none"'}>${ia?`<span class="tag t-ia">Recomendação da IA</span> <span class="hint">${esc(ia.em)}</span>\n\n${esc(ia.txt)}`:''}</div></div>`:''}`}
+ ${s.blocks||s.id==='rev'?`<div style="margin-top:16px"><h3 style="font-size:15px">Leitura aprofundada do Ben</h3><p class="hint">Com IA, o Ben lê as respostas à luz da missão e dos valores de ${esc(ORG())} e devolve interpretações, perguntas e riscos.</p>${SAMPLE?`<button class="btn d s" data-act="askai" ${aiBusy?'disabled':''}>${aiBusy?'Analisando…':'Pedir a leitura do Ben'}</button>`:'<p class="hint">A leitura com IA chega quando o Ben estiver ligado na RUMMO. Por enquanto, os apontamentos acima já ajudam.</p>'}<div class="out" id="aiout" ${ia?'':'style="display:none"'}>${ia?`<span class="tag t-ia">Recomendação da IA</span> <span class="hint">${esc(ia.em)}</span>\n\n${esc(ia.txt)}`:''}</div></div>`:''}`}
 function resumo(){const o=S.org,L=[`Organização: ${o.nome} | causa: ${o.causa} | território: ${o.cidade} | público: ${o.publico} | equipe: ${o.equipe} | fundada em ${o.fundacao} | ano do plano: ${o.ano}`];
  L.push('Missão: '+(S.meta.missao||'pendente'));L.push('Visão: '+(S.meta.visao||'pendente'));L.push('Valores: '+(S.meta.valores.replace(/\n/g,' | ')||'pendentes'));
  L.push('Setores: '+S.setores.map(s=>`${s.nome} (hoje ${S.notas[s.id]?.h??'?'}, desejado ${S.notas[s.id]?.d??'?'}, responsável ${S.resp[s.id]||'?'})`).join('; '));
@@ -507,6 +507,7 @@ async function askAI(){if(!SAMPLE||aiBusy)return;const s=STEPS.find(x=>x.id===UI
 
 // ====== EVENTOS ======
 function setPath(path,val){let [root,...rest]=path.split('.');let obj;if(root.includes('#')){const[k,id]=root.split('#');obj=S[k].find(x=>x.id===id);if(!obj)return}else obj=S[root];for(let i=0;i<rest.length-1;i++){obj=obj[rest[i]]=obj[rest[i]]||{}}obj[rest[rest.length-1]]=val}
+function boasVindas(){modal(`<h2>Como vocês querem começar?</h2><p>Esta é a demonstração da RUMMO. Criem a organização de vocês e façam o planejamento estratégico passo a passo, com as perguntas prontas, ou explorem primeiro um exemplo preenchido.</p><label class="f" for="nomeorg">Nome da organização</label><input id="nomeorg" placeholder="Ex.: Instituto Raízes" autocomplete="organization" style="width:100%;margin-bottom:14px" onkeydown="if(event.key==='Enter'){event.preventDefault();this.closest('.modal').querySelector('[data-act=criarok]').click()}"><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn g" data-act="verex">Ver o exemplo Maré Alta</button><button class="btn p" data-act="criarok">Criar e começar o planejamento</button></div><p class="hint" style="margin-top:12px">Tudo fica salvo só neste navegador. Dá para trocar entre o exemplo e a sua organização quando quiser.</p>`);setTimeout(()=>{const i=$('#nomeorg');if(i)i.focus()},50)}
 function modal(h){$('#modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div>${h}</div></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
  if(d.go){e.preventDefault();if(d.gob!=null)UI.blk[d.go]=+d.gob;go(d.go);return}
@@ -532,6 +533,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]
  if(a==='montabsc'){let n=0;PERSP.forEach(p=>(S.bscObj[p.id]||[]).forEach(o=>{if(S.bsc.some(r=>r.obj===o&&r.persp===p.id))return;const ind=indPara(p.id)[0];S.bsc.push({id:uid(),persp:p.id,obj:o,ind:ind?ind[1]:'',base:'',meta:'',resp:''});n++}));save();render();toast(n?n+' linha(s) criada(s). Ajustem indicador, base, meta e responsável.':'Nada novo para montar.')}
  if(a==='copiar'){const txt=$('#doc').innerText;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Texto copiado.'),()=>toast('Não foi possível copiar. Selecionem o texto e copiem.'))}
  if(a==='libreset'){S.lib=JSON.parse(JSON.stringify(LIB0));save();render();toast('Sugestões originais restauradas.')}
+ if(a==='criar')boasVindas();
+ if(a==='criarok'){const n=(($('#nomeorg')||{}).value||'').trim();if(!n){$('#nomeorg').focus();return}const lib=S.lib;S=blank();S.lib=lib;S.org.nome=n;S.org.ano=S.org.ano||String(new Date().getFullYear()+1);save();UI={step:'cad',blk:{}};saveUI();$('#modal').innerHTML='';render();toast('Pronto! Comecem pelo cadastro de '+n+'.')}
+ if(a==='verex'){if(!S.demo){const lib=S.lib;S=fresh(DEMO());S.lib=lib;save()}UI={step:'painel',blk:{}};saveUI();$('#modal').innerHTML='';render()}
  if(a==='novo')modal(`<h2>Começar em branco?</h2><p>As respostas salvas neste navegador serão apagadas. A Biblioteca de sugestões é mantida.</p><div class="row" style="justify-content:flex-end"><button class="btn g" data-act="mno">Cancelar</button><button class="btn d" data-act="novook">Começar em branco</button></div>`);
  if(a==='demo')modal(`<h2>Recarregar o exemplo?</h2><p>As respostas deste navegador serão trocadas pela organização fictícia de exemplo.</p><div class="row" style="justify-content:flex-end"><button class="btn g" data-act="mno">Cancelar</button><button class="btn d" data-act="demook">Recarregar</button></div>`);
  if(a==='mno')$('#modal').innerHTML='';
@@ -542,6 +546,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.path){let v=
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.path)render()});
 $('#aitog').addEventListener('click',()=>$('#ai').classList.toggle('open'));
 render();
+if(!st)boasVindas();
 try{const u=window.claude&&window.claude.use;if(u)window.claude.use('sample').then(s=>{SAMPLE=s;renderAI()},()=>{})}catch(e){}
 }
 
