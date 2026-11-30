@@ -254,6 +254,22 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--acct);outline-offse
 .t26 small.s-ok,.c26 small.s-ok{color:light-dark(#0E7A4B,#5BD69A)}.t26 small.s-fo,.c26 small.s-fo{color:var(--fo)}
 .ent3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:10px}.ent3 h4{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}.ent3 h4 i{width:10px;height:10px;border-radius:50%;display:inline-block}.ent3 h4 span{color:var(--cinza);font-weight:600}.ent3 ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px}@media(max-width:760px){.ent3{grid-template-columns:minmax(0,1fr)}}
 .r26l{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}.sec27{font-size:22px;margin:30px 0 0}
+.segs{display:inline-flex;background:var(--trilho);border-radius:12px;padding:4px;gap:2px}.seg{border:0;background:none;padding:8px 16px;border-radius:9px;font-weight:700;color:var(--cinza);cursor:pointer;font:inherit;font-weight:700}.seg.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(20,8,35,.12)}
+.okrtop{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}@media(max-width:760px){.okrtop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.okrs{display:grid;gap:12px;margin-top:16px}
+details.okr{background:var(--card);border:1px solid var(--linha);border-radius:18px;overflow:hidden}details.okr>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:18px;align-items:center;padding:18px 20px}details.okr>summary::-webkit-details-marker{display:none}details.okr[open]>summary{border-bottom:1px solid var(--linha)}
+.oh{display:flex;gap:12px;align-items:center}.oh b{display:block}.oh .ot{font-size:17px;margin:2px 0}.oh small,.op small{display:block;color:var(--cinza);font-size:13px;margin-top:3px}.oh .eyebrow{font-size:11px}
+.op span{font-weight:800;font-size:18px;color:var(--ink)}.pbar{height:8px;border-radius:6px;background:var(--trilho);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;border-radius:6px;background:var(--dado)}
+.kr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;padding:14px 20px;border-top:1px solid var(--linha)}.kr:first-of-type{border-top:0}.krt{display:flex;gap:10px;align-items:flex-start}.krt b{display:block;font-size:15px}.krt small,.krn small{display:block;color:var(--cinza);font-size:12.5px;margin-top:3px}.krp{display:flex;justify-content:space-between;font-size:14px}.krp span{font-weight:800}
+.av.sm{width:30px;height:30px;font-size:11px;flex:none}.vis{white-space:nowrap}
+@media(max-width:760px){details.okr>summary,.kr{grid-template-columns:minmax(0,1fr)}}
+.dirq{flex:1;min-width:200px;max-width:360px;padding:10px 14px;border:1px solid var(--linha);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.organo{margin-top:16px}.pn{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:10px 14px;max-width:420px}.pn b{display:block;font-size:15px}.pn small{color:var(--cinza);font-size:13px}.pn .av{width:38px;height:38px;font-size:13px;flex:none}
+.pn.raiz{background:var(--azul-e);color:#fff;border:0}.pn.raiz small{color:rgba(255,255,255,.75)}.pn.raiz .av{background:#D9F301;color:#381A56}
+.pn.vaga{border-style:dashed}.pn.apaga{opacity:.3}.pn.acha{outline:2px solid var(--dado)}
+.pf{margin-left:22px;padding-left:18px;border-left:2px solid var(--linha);display:grid;gap:8px;padding-top:8px}
+details.pt>summary{list-style:none;cursor:pointer}details.pt>summary::-webkit-details-marker{display:none}details.pt:not([open])>summary .pn{box-shadow:4px 4px 0 var(--trilho)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.tg{font-size:11.5px;font-weight:700;background:var(--trilho);color:var(--ink);padding:2px 8px;border-radius:20px}.tg.mud{background:light-dark(#F6FBD0,#2F2A12)}
 .planbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:18px 0 12px}
 .planbar .st{font-size:13px;color:var(--cinza)}
 .planfull{padding:0!important}.planfull .in{max-width:none}.planfull .menu{margin:0;padding:4px max(2vw,10px) 0;background:var(--card)}.planfull .planbar{margin:0;padding:6px max(2vw,10px);border-bottom:1px solid var(--linha);background:var(--card)}.planfull .planbar .btn{min-height:34px;padding:6px 14px}
@@ -555,7 +571,7 @@ addEventListener('pagehide',()=>{sincPlan()});
 addEventListener('hashchange',()=>{if(PLAN&&PLAN.timer&&!/-planejamento$/.test(location.hash)){sincPlan();clearInterval(PLAN.timer);PLAN.timer=null}});
 addEventListener('message',e=>{const fr=document.getElementById('planf');if(!fr||e.source!==fr.contentWindow)return;const d=e.data||{};if(d.tipo==='ipb2027:metas'&&d.pacote&&d.pacote.formato==='rummo.acompanhamento')levarAuto(d.pacote)});
 function levarAuto(pk){try{const fr=document.getElementById('planf');if(!fr||!PLAN)return;const P=pk||fr.contentWindow.rummoPack();if(!P||!(P.metas||[]).length)return;
- const sig=JSON.stringify([P.metas,P.acoes,P.rituais,P.prioridades,(P.orcamento||{}).mensal]);if(sig===PLAN.sig)return;PLAN.sig=sig;
+ const sig=JSON.stringify([P.metas,P.acoes,P.rituais,P.prioridades,(P.orcamento||{}).mensal,P.okr,P.diretorio]);if(sig===PLAN.sig)return;PLAN.sig=sig;
  const D=mesclar(lerImp(PLAN.id)||vazio(PLAN.id),P);salvar(D,PLAN.id);const s=document.getElementById('planst');if(s)s.textContent=`Tudo o que vocês responderem fica salvo e vai sozinho para o painel. Agora: ${D.metas.length} metas e ${D.acoes.length} ações.`}catch(x){}}
 function mesclar(D,P){
  const byId=a=>Object.fromEntries((a||[]).map(x=>[x.id,x]));
@@ -564,7 +580,7 @@ function mesclar(D,P){
  D.metas=(P.metas||[]).map(m=>{const o=om[m.id];return o?Object.assign({},m,{checkins:o.checkins||[],status:o.status||m.status}):Object.assign({checkins:[]},m)}).concat((D.metas||[]).filter(o=>!pm[o.id]&&(o.checkins||[]).length));
  D.acoes=(P.acoes||[]).map(a=>{const o=oa[a.id];return o?Object.assign({},a,{status:o.status||a.status}):a});
  D.rituais=(P.rituais||[]).map(r=>{const o=orr[r.id];return o?Object.assign({},r,{registros:o.registros||[],proximaData:o.proximaData||r.proximaData}):Object.assign({registros:[]},r)});
- if(P.prioridades&&P.prioridades.length)D.prioridades=P.prioridades;if(P.radar)D.radar=P.radar;if(P.ciclo)D.ciclo=P.ciclo;
+ if(P.okr)D.okr=P.okr;if(P.diretorio)D.diretorio=P.diretorio;if(P.prioridades&&P.prioridades.length)D.prioridades=P.prioridades;if(P.radar)D.radar=P.radar;if(P.ciclo)D.ciclo=P.ciclo;
  const po=P.orcamento||{};if(Array.isArray(po.mensal)&&po.mensal.some(v=>v>0)){D.orcamento=D.orcamento||{};D.orcamento.mensal=po.mensal;D.orcamento.total=po.total||po.mensal.reduce((a,b)=>a+(b||0),0);if(po.receitaPrevista)D.orcamento.receitaPrevista=po.receitaPrevista;if(!Array.isArray(D.orcamento.realizado))D.orcamento.realizado=Array(12).fill(null)}
  D.origem='Planejamento estratégico na RUMMO';D.geradoEm=new Date().toISOString();delete D.exemplo;return D}
 document.addEventListener('click',e=>{if(e.target.id!=='planlevar')return;const msg=document.getElementById('planmsg'),fr=document.getElementById('planf');
@@ -573,6 +589,51 @@ document.addEventListener('click',e=>{if(e.target.id!=='planlevar')return;const 
  if(!(P.metas||[]).length&&!(P.acoes||[]).length){msg.textContent='O planejamento ainda não tem metas aprovadas. Quando vocês aprovarem metas e ações nas etapas, clique de novo.';return}
  const D=mesclar(lerImp(PLAN.id)||vazio(PLAN.id),P);salvar(D,PLAN.id);
  msg.innerHTML=`Pronto: ${D.metas.length} metas, ${D.acoes.length} ações e ${D.rituais.length} rituais no painel. Os check-ins que já existiam foram mantidos. <a href="#${PLAN.id}" style="color:var(--acct);font-weight:700">Ver o painel</a>`});
+
+// ===== Objetivos e KRs =====
+const ini2=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+function krPct(m,k){const u=(m&&m.checkins||[]).filter(c=>c.valor!=null&&c.valor!=='').slice(-1)[0];if(!u)return {u:null,p:null};
+ const v=Number(u.valor),alvo=k.metaNum!=null?k.metaNum:(m.metaNum!=null?m.metaNum:n26(m.meta)),base=m.baseNum!=null?m.baseNum:null,menor=/≤|reduç|menor/i.test(m.meta||k.meta||'');
+ if(isNaN(v)||alvo==null)return {u,p:null};let p;
+ if(menor)p=v<=alvo?100:Math.round(alvo/v*100);else if(base!=null&&alvo!==base)p=Math.round((v-base)/(alvo-base)*100);else p=alvo?Math.round(v/alvo*100):null;
+ return {u,p:p==null?null:Math.max(0,Math.min(100,p)),v,alvo}}
+function okrModelo(D){const metas=D.metas||[],byId=Object.fromEntries(metas.map(m=>[m.id,m]));let objs;
+ if(D.okr&&(D.okr.objetivos||[]).length)objs=D.okr.objetivos.map(o=>Object.assign({},o,{krs:(o.krs||[]).map(k=>Object.assign({},k,{m:byId[k.id]}))}));
+ else{const g={};metas.forEach(m=>{const t=(m.prioridade||'').split(',')[0].trim()||m.perspectiva||'Outras metas';(g[t]=g[t]||[]).push(m)});
+  objs=Object.entries(g).map(([t,ms],i)=>({id:'o'+i,titulo:t,perspectiva:ms[0].perspectiva||'',responsavel:'',times:[...new Set(ms.map(m=>m.setor||m.perspectiva).filter(Boolean))],contribuintes:[...new Set(ms.map(m=>m.responsavel).filter(Boolean))],krs:ms.map(m=>({id:m.id,titulo:m.indicador||m.titulo,meta:m.meta,metaNum:m.metaNum,base:m.base,dono:m.responsavel||'',time:m.setor||m.perspectiva||'',visibilidade:'Todos da equipe',planejadoMes:null,m}))}))}
+ objs.forEach(o=>{o.krs.forEach(k=>Object.assign(k,krPct(k.m,k)));const c=o.krs.filter(k=>k.p!=null);o.comCk=o.krs.filter(k=>k.u).length;o.prog=c.length?Math.round(c.reduce((a,k)=>a+k.p,0)/c.length):null});
+ const all=objs.flatMap(o=>o.krs.map(k=>Object.assign(k,{obj:o.titulo})));
+ const agrupa=f=>{const g={};all.forEach(k=>{const n=f(k)||'Sem definição';(g[n]=g[n]||[]).push(k)});return Object.entries(g).map(([nome,krs])=>{const c=krs.filter(k=>k.p!=null);return {nome,krs,comCk:krs.filter(k=>k.u).length,prog:c.length?Math.round(c.reduce((a,k)=>a+k.p,0)/c.length):null}}).sort((a,b)=>b.krs.length-a.krs.length)};
+ const c=all.filter(k=>k.p!=null);
+ return {objs,all,times:agrupa(k=>k.time),pessoas:agrupa(k=>k.dono),geral:c.length?Math.round(c.reduce((a,k)=>a+k.p,0)/c.length):null,ck:all.filter(k=>k.u).length}}
+const barP=(p,cls)=>`<div class="pbar ${cls||''}"><i style="width:${p||0}%"></i></div>`;
+const pctTxt=p=>p==null?'—':p+'%';
+function krLinha(k,id){const mes=new Date().getMonth(),pl=Array.isArray(k.planejadoMes)?k.planejadoMes[mes]:null,priv=k.visibilidade&&k.visibilidade!=='Todos da equipe';
+ const dif=(pl!=null&&k.v!=null&&!isNaN(pl))?Math.round((k.v-pl)*10)/10:null;
+ return `<div class="kr"><div class="krt"><span class="av sm" title="${esc(k.dono||'Sem dono')}">${esc(ini2(k.dono))}</span><div><b>${esc(k.titulo)}</b><small>${esc(k.dono||'Sem dono')}${k.time?' · '+esc(k.time):''}${priv?` · <span class="vis" title="Quem vê este KR">🔒 ${esc(k.visibilidade)}</span>`:''}</small></div></div>
+ <div class="krn"><div class="krp"><b>${k.u?esc(k.u.valor)+(k.alvo!=null?` de ${esc(k.alvo)}`:''):'Sem check-in'}</b><span>${pctTxt(k.p)}</span></div>${barP(k.p)}
+ <small>${pl!=null?`Previsto para ${MESES[mes]}: ${esc(pl)}${dif!=null?` <em class="${dif>=0?'s-ok':'s-fo'}">(${dif>0?'+':''}${dif.toLocaleString('pt-BR')})</em>`:''} · `:''}Meta: ${esc(k.meta||'—')}${k.base?` · Linha de base: ${esc(k.base)}`:''}</small></div></div>`}
+function abaOkr(id,D){const M=okrModelo(D),v=localStorage.getItem('rummo_okrv')||'empresa';
+ const tabs=[['empresa','Empresa'],['times','Times'],['pessoas','Pessoas']].map(([k,l])=>`<button class="seg${v===k?' on':''}" data-okrv="${k}">${l}</button>`).join('');
+ const topo=`<div class="okrtop"><div class="kpi kd">${donut([[M.geral||0,'var(--dado)'],[100-(M.geral||0),'var(--vazio)']],pctTxt(M.geral))}<div><b>Progresso geral</b><span>média do atingimento dos KRs com check-in</span></div></div><div class="kpi"><b>${M.objs.length}</b><span>objetivos</span></div><div class="kpi"><b>${M.all.length}</b><span>KRs</span></div><div class="kpi"><b>${M.ck}<small>/${M.all.length}</small></b><span>KRs com check-in</span></div></div>`;
+ const grupo=(g,av)=>`<details class="okr"><summary><div class="oh">${av?`<span class="av">${esc(ini2(g.nome))}</span>`:''}<div><b>${esc(g.nome)}</b><small>${g.krs.length} KR${g.krs.length>1?'s':''} · ${g.comCk} com check-in</small></div></div><div class="op"><span>${pctTxt(g.prog)}</span>${barP(g.prog)}</div></summary>${g.krs.map(k=>krLinha(k,id)).join('')}</details>`;
+ let corpo;
+ if(v==='times')corpo=M.times.map(g=>grupo(g,false)).join('');
+ else if(v==='pessoas')corpo=M.pessoas.map(g=>grupo(g,true)).join('');
+ else corpo=M.objs.map((o,i)=>`<details class="okr"${i===0?' open':''}><summary><div class="oh"><div>${o.perspectiva&&o.perspectiva!==o.titulo?`<span class="eyebrow">${esc(o.perspectiva)}</span>`:''}<b class="ot">${esc(o.titulo)}</b><small>${o.responsavel?`Responsável: <b>${esc(o.responsavel)}</b> · `:''}${(o.times||[]).length?`Times: ${o.times.map(esc).join(', ')}`:''}${(o.contribuintes||[]).length?` · Contribuem: ${o.contribuintes.map(esc).join(', ')}`:''}</small></div></div><div class="op"><span>${pctTxt(o.prog)}</span>${barP(o.prog)}<small>${o.comCk} de ${o.krs.length} KRs com check-in</small></div></summary>${o.krs.map(k=>krLinha(k,id)).join('')}</details>`).join('');
+ return `<div class="tool" style="margin:18px 0 0"><div class="segs">${tabs}</div><span class="sp"></span><a class="btn p sm" href="#${id}-metas">Fazer check-in</a></div>${topo}<div class="okrs">${corpo||'<p class="cap">Os objetivos e KRs aparecem quando o planejamento definir as metas.</p>'}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-okrv],[data-dirano]');if(!b)return;if(b.dataset.okrv)localStorage.setItem('rummo_okrv',b.dataset.okrv);if(b.dataset.dirano)localStorage.setItem('rummo_dirano',b.dataset.dirano);rota()});
+// ===== Time: organograma e diretório =====
+function abaTime(id,D){const dir=(D&&D.diretorio)||{},anos=Object.keys(dir).filter(a=>(dir[a]||[]).length).sort();
+ if(!anos.length)return `<div class="bl" style="margin-top:18px"><h3>Organograma</h3><p class="cap">O organograma aparece aqui quando o planejamento estratégico definir os papéis e as pessoas de cada time (Etapa 1).</p><a class="btn p sm" href="#${id}-planejamento" data-step="e1">Ir para a Etapa 1</a></div>`;
+ let ano=localStorage.getItem('rummo_dirano');if(!anos.includes(ano))ano=anos[anos.length-1];
+ const nos=dir[ano],filhos=p=>nos.filter(n=>n.pai===p),times=[...new Set(nos.map(n=>n.time).filter(Boolean))];
+ const no=n=>{const f=filhos(n.id);const card=`<div class="pn${n.aberta?' vaga':''}" data-busca="${esc((n.nome+' '+(n.cargo||'')+' '+(n.time||'')).toLowerCase())}"><span class="av">${n.aberta?'+':esc(ini2(n.nome))}</span><div><b>${esc(n.aberta?'Vaga aberta':n.nome)}</b><small>${esc(n.cargo||'')}</small><div class="tags">${n.time?`<span class="tg">${esc(n.time)}</span>`:''}${f.length||n.lid?`<span class="tg">${f.length||n.lid} liderado${(f.length||n.lid)>1?'s':''}</span>`:''}${n.mud?`<span class="tg mud">${esc(n.mud)}</span>`:''}</div></div></div>`;
+  return f.length?`<details class="pt" open><summary>${card}</summary><div class="pf">${f.map(no).join('')}</div></details>`:`<div class="pt">${card}</div>`};
+ return `<div class="tool" style="margin:18px 0 0"><div class="segs">${anos.map(a=>`<button class="seg${a===ano?' on':''}" data-dirano="${a}">${a}</button>`).join('')}</div><input id="dirq" class="dirq" placeholder="Buscar pessoa, cargo ou time" aria-label="Buscar no diretório"></div>
+ <p class="cap">${nos.filter(n=>!n.aberta).length} pessoas · ${times.length} times${nos.some(n=>n.aberta)?` · ${nos.filter(n=>n.aberta).length} vaga${nos.filter(n=>n.aberta).length>1?'s':''} aberta${nos.filter(n=>n.aberta).length>1?'s':''}`:''}. Clique em uma pessoa para recolher ou abrir os liderados.</p>
+ <div class="organo"><div class="pn raiz"><span class="av">${esc(ORGS[id].sigla||ini2(ORGS[id].nome))}</span><div><b>${esc(ORGS[id].nome)}</b><small>Organograma ${esc(ano)}</small></div></div><div class="pf">${filhos('ipb').concat(nos.filter(n=>n.pai&&n.pai!=='ipb'&&!nos.some(x=>x.id===n.pai))).map(no).join('')}</div></div>`}
+document.addEventListener('input',e=>{if(e.target.id!=='dirq')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.organo .pn[data-busca]').forEach(p=>{const ok=!q||p.dataset.busca.includes(q);p.classList.toggle('apaga',!ok);p.classList.toggle('acha',!!q&&ok)});if(q)document.querySelectorAll('.organo details.pt').forEach(d=>d.open=true)});
 function abaBen(id){return `<div class="graf"><div class="bl span2"><h3>Fale com o Ben</h3><p class="cap">O Ben vai responder dúvidas sobre o plano, sugerir ações para metas em atenção e escrever o resumo do mês para o conselho.</p><div class="ac"><div><b>Exemplos do que perguntar</b><small>"Quais metas de captação estão atrasadas?" · "O que levar para a reunião mensal?" · "Escreva o resumo de março para o conselho."</small></div></div><p class="vz" style="margin-top:14px">Para ligar o Ben, falta conectar uma chave da API da Anthropic na conta da RUMMO. Enquanto isso, o <a href="#${id}-relatorio">Relatório do mês</a> já monta o resumo com os números.</p></div></div>`}
 function abaRel(id,o,D){
  const metas=D.metas||[],acoes=D.acoes||[],rit=D.rituais||[],orc=D.orcamento||{},hoje=new Date().toISOString().slice(0,10);
@@ -594,8 +655,8 @@ function abaRel(id,o,D){
  <div class="sec"><h3>Decisões dos rituais</h3>${regs.length?`<table><tr><th>Data</th><th>Ritual</th><th>Decisão</th></tr>${regs.map(x=>`<tr><td>${dbr(x.data)}</td><td>${esc(x.r)}</td><td>${esc(x.texto)}</td></tr>`).join('')}</table>`:'<p class="cap">Nenhum registro ainda.</p>'}</div>
  </div>`}
 let CUR=null;
-const ABAS=[['','Painel'],['planejamento','Planejamento estratégico'],['fases','Passo a passo'],['metas','Metas e check-ins'],['acoes','Plano tático'],['rituais','Rituais'],['orcamento','Orçamento'],['relatorio','Relatório do mês'],['ben','Fale com o Ben']];
-const MENU=[['','Painel'],['Planejamento',[['planejamento','Planejamento estratégico','Visão geral da jornada'],['planejamento:config','Ponto de partida','Identidade e combinados'],['planejamento:diag','Diagnóstico 2026','O que aprendemos'],['planejamento:e1','Etapa 1','Papéis e governança'],['planejamento:e2','Etapa 2','Metas, indicadores e BSC'],['planejamento:e3','Etapa 3','Orçamento e equipe'],['planejamento:rev','Revisão','Decisões e pendências'],['planejamento:docs','Documentos','Relatório, caderno e resumo'],['fases','Passo a passo','As 5 fases da RUMMO']]],['Acompanhamento',[['metas','Metas e check-ins','Atualizar o mês de cada meta'],['acoes','Plano tático','Ações, responsáveis e prazos'],['rituais','Rituais','Registrar reuniões e decisões'],['orcamento','Orçamento','Planejado e realizado']]],['Ben',[['relatorio','Relatório do mês','Resumo pronto para o conselho'],['ben','Fale com o Ben','Tire dúvidas sobre o plano']]]];
+const ABAS=[['','Painel'],['planejamento','Planejamento estratégico'],['fases','Passo a passo'],['metas','Metas e check-ins'],['acoes','Plano tático'],['rituais','Rituais'],['orcamento','Orçamento'],['okr','Objetivos e KRs'],['time','Time'],['relatorio','Relatório do mês'],['ben','Fale com o Ben']];
+const MENU=[['','Painel'],['Planejamento',[['planejamento','Planejamento estratégico','Visão geral da jornada'],['planejamento:config','Ponto de partida','Identidade e combinados'],['planejamento:diag','Diagnóstico 2026','O que aprendemos'],['planejamento:e1','Etapa 1','Papéis e governança'],['planejamento:e2','Etapa 2','Metas, indicadores e BSC'],['planejamento:e3','Etapa 3','Orçamento e equipe'],['planejamento:rev','Revisão','Decisões e pendências'],['planejamento:docs','Documentos','Relatório, caderno e resumo'],['fases','Passo a passo','As 5 fases da RUMMO']]],['Acompanhamento',[['metas','Metas e check-ins','Atualizar o mês de cada meta'],['acoes','Plano tático','Ações, responsáveis e prazos'],['rituais','Rituais','Registrar reuniões e decisões'],['orcamento','Orçamento','Planejado e realizado'],['okr','Objetivos e KRs','Visão por empresa, times e pessoas'],['time','Time','Organograma e diretório']]],['Ben',[['relatorio','Relatório do mês','Resumo pronto para o conselho'],['ben','Fale com o Ben','Tire dúvidas sobre o plano']]]];
 function menuHtml(id,aba){return `<nav class="menu" aria-label="Seções">${MENU.map(([k,l])=>{if(!Array.isArray(l))return `<a class="mi" href="#${id}"${aba===k?' aria-current="page"':''}>${l}</a>`;const on=l.some(x=>x[0].split(':')[0]===aba);return `<details class="dd"><summary class="mi${on?' on':''}"><span class="lg">${k}</span><span class="sh">${({Planejamento:'Planejar',Acompanhamento:'Acompanhar'})[k]||k}</span> <span aria-hidden="true">▾</span></summary><div class="pop">${l.map(([kk,ll,dd])=>{const [ab,st]=kk.split(':');return `<a href="#${id}-${ab}"${st?` data-step="${st}"`:''}${aba===kk?' aria-current="page"':''}${st?' class="sub"':''}><b>${ll}</b><small>${dd}</small></a>`}).join('')}</div></details>`}).join('')}</nav>`}
 function ladoHtml(id,o,aba){const cur=aba||'';return `<aside class="side" id="side" aria-label="Menu"><div class="sorg">${marcaOrg(o,id)}<b>${esc(o.nome)}</b><button class="scol" data-act="recolher" title="Recolher menu" aria-label="Recolher menu">«</button></div><nav class="snav">${MENU.map(([k,l])=>{if(!Array.isArray(l))return `<a class="si top1" href="#${id}"${cur===k?' aria-current="page"':''}><span class="ic">◧</span>${l}</a>`;return `<details class="sg" open><summary>${k}<span class="car" aria-hidden="true">▾</span></summary>${l.map(([kk,ll,dd])=>{const [ab,st]=kk.split(':');const atual=st?false:cur===ab;return `<a class="si${st?' sub':''}" href="#${id}-${ab}"${st?` data-step="${st}"`:''}${atual?' aria-current="page"':''} title="${esc(dd)}">${ll}</a>`}).join('')}</details>`}).join('')}</nav><button class="scol2" data-act="recolher">« Recolher menu</button></aside><div class="sscrim" data-act="fecharmenu"></div>`}
 function shellCls(){return innerWidth<=900?'':(localStorage.getItem('rummo_menu')==='col'?' col':'')}
@@ -653,6 +714,8 @@ function espaco(id,aba){
  if(aba==='fases')corpo=fasesHtml(id,o);
  else if(aba==='planejamento')corpo=abaPlan(id);
  else if(aba==='ben')corpo=abaBen(id);
+ else if(aba==='okr')corpo=D?abaOkr(id,D):semDados(id);
+ else if(aba==='time')corpo=abaTime(id,D);
  else if(aba==='relatorio')corpo=D?abaRel(id,o,D):semDados(id);
  else if(!aba)corpo=painel(id,o);
  else if(!D)corpo=semDados(id);
