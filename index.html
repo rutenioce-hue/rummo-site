@@ -521,9 +521,9 @@ async function planoHtml(id){if(PLAN_HTML)return PLAN_HTML;
  PLAN_HTML=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return PLAN_HTML}
 function extrairLit(html,nome){const k='const '+nome+'=';let i=html.indexOf(k);if(i<0)return null;i+=k.length;const ab=html[i],fe=ab==='{'?'}':']';let d=0;
  for(let j=i;j<html.length;j++){const c=html[j];if(c===ab)d++;else if(c===fe){d--;if(!d){try{return new Function('return '+html.slice(i,j+1))()}catch(e){return null}}}}return null}
-const REF26_V=2;
+const REF26_V=3;
 async function garantir2026(id){if(id!=='pensando-bem'||!SB||!SESS||garantir2026.on)return;const D0=lerImp(id);if(!D0||(D0.ref2026&&D0.ref2026.v===REF26_V))return;garantir2026.on=1;
- try{const html=await planoHtml(id),R=extrairLit(html,'R26'),I=extrairLit(html,'INDICADORES')||[];if(!R)return;
+ try{const html=await planoHtml(id),R=extrairLit(html,'R26'),I=(extrairLit(html,'INDICADORES')||[]).concat(extrairLit(html,'IND_KIT')||[]);if(!R)return;
   const porNome={};I.forEach(x=>{if(R.ind&&R.ind[x.id])porNome[x.nome]=R.ind[x.id]});
   const D=lerImp(id)||D0;
   D.ref2026={v:REF26_V,fonte:extrairLit(html,'R26_FONTE')||'Relatório de Resultados 2026',resumo:R.resumo,pilares:R.pilares,comercial:R.comercial,impacto:R.impacto,caixa:{desp:R.caixa.desp,rec:R.caixa.rec,deficit:R.caixa.deficit,saldo:R.caixa.saldo,meses:R.caixa.meses,fontes:R.caixa.fontes},riscos:R.riscos,metas26:R.metas26,planejado:R.planejado,porNome};
