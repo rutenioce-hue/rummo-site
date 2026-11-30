@@ -246,6 +246,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--acct);outline-offse
 @media (max-width:900px){.shell,.shell.col{grid-template-columns:minmax(0,1fr)}.shell .side{visibility:visible;position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);height:auto;transform:translateX(-102%);transition:transform .22s;box-shadow:0 0 40px rgba(20,8,35,.3);z-index:60}.shell.aberto .side{transform:none}.shell.aberto .sscrim{display:block;position:fixed;inset:0;background:rgba(20,8,35,.45);z-index:55}.scol{display:none}}
 @media print{.side,.mbar,.sscrim{display:none!important}.shell{display:block}}
 .planfull .planbar{border-top:0}
+.b26wrap{background:linear-gradient(135deg,#381A56,#4B2470);color:#fff;border:0}.graf .b26wrap h3,.b26wrap .eyebrow{color:#D9F301}.graf .b26wrap h3{font-size:26px;margin:2px 0 0}.b26wrap .cap{color:rgba(255,255,255,.75)}.r26res{font-size:16px;line-height:1.55;margin:10px 0 0;max-width:900px}
+.k26 .kpi{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff}.k26 .kpi b{color:#D9F301}.k26 .kpi span{color:rgba(255,255,255,.8)}.k26 .kpi b.s-fo{color:#FF9B8F}
+.evb26{fill:var(--dado);opacity:.85}.b26{fill:var(--vazio)}.b27{fill:var(--dado)}.l26,.l27{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.l26{background:var(--vazio)}.l27{background:var(--dado)}
+.t26{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.t26 th{text-align:left;color:var(--cinza);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--linha)}.t26 td{padding:10px 8px;border-bottom:1px solid var(--linha);vertical-align:top}.t26 small{display:block;color:var(--cinza);font-size:12px;margin-top:2px}.scroll{overflow-x:auto}
+.r26l{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}.sec27{font-size:22px;margin:30px 0 0}
 .planbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:18px 0 12px}
 .planbar .st{font-size:13px;color:var(--cinza)}
 .planfull{padding:0!important}.planfull .in{max-width:none}.planfull .menu{margin:0;padding:4px max(2vw,10px) 0;background:var(--card)}.planfull .planbar{margin:0;padding:6px max(2vw,10px);border-bottom:1px solid var(--linha);background:var(--card)}.planfull .planbar .btn{min-height:34px;padding:6px 14px}
@@ -381,6 +386,29 @@ const brl=n=>typeof n==='number'?n.toLocaleString('pt-BR',{style:'currency',curr
 const dbr=iso=>{if(!iso)return '';const [y,m,d]=String(iso).slice(0,10).split('-');return d&&m?`${d}/${m}/${y}`:esc(iso)};
 function donut(segs,cen,sub){const tot=segs.reduce((a,x)=>a+x[0],0)||1,R=52,C=2*Math.PI*R;let off=0;
  return `<svg class="dn" viewBox="0 0 140 140" role="img" aria-label="${esc(cen)} ${esc(sub||'')}"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--trilho)" stroke-width="18"/>${segs.filter(x=>x[0]>0).map(([v,c])=>{const L=v/tot*C,el=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${c}" stroke-width="18" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=L;return el}).join('')}<text x="70" y="70" text-anchor="middle" class="dn-n">${esc(cen)}</text>${sub?`<text x="70" y="90" text-anchor="middle" class="dn-s">${esc(sub)}</text>`:''}</svg>`}
+function ref26(D,m){const r=D.ref2026;if(!r)return null;const v=r.porNome&&(r.porNome[m.indicador]||r.porNome[m.titulo]);if(v)return v;return m.base&&!/sem linha/i.test(m.base)?[m.base,'']:null}
+function bloco2026(D){const r=D.ref2026;if(!r)return '';const metas=D.metas||[],orc=D.orcamento||{},ciclo=D.ciclo||2027;
+ const kr=r.pilares.reduce((a,p)=>a+p[2],0),med=Math.round(r.pilares.reduce((a,p)=>a+p[2]*p[3],0)/Math.max(1,kr));
+ const ser=(r.impacto&&r.impacto.serie)||[],mxS=Math.max(1,...ser.map(x=>x[1]));const pico=ser.reduce((a,x)=>x[1]>a[1]?x:a,['',0]);
+ const cor=p=>p>=80?'var(--dado)':p>=50?'#E39B2D':'var(--fo)';
+ const capt=(r.comercial||[]).filter(x=>/Captar/.test(x[0]));
+ const mil=v=>'R$ '+(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:0})+' mil';
+ const W=1000,H=200,bw=(W-60)/Math.max(1,ser.length);
+ const graf=`<svg class="ev" viewBox="0 0 ${W} ${H}" role="img" aria-label="Atendidos por mês em 2026">${ser.map((x,k)=>{const h=(x[1]/mxS)*(H-60),xx=40+k*bw;return `<rect x="${xx+bw*.18}" y="${H-28-h}" width="${bw*.64}" height="${h}" rx="4" class="evb26"><title>${x[0]}: ${x[1]}</title></rect><text x="${xx+bw/2}" y="${H-34-h}" text-anchor="middle" class="evt">${x[1]}</text><text x="${xx+bw/2}" y="${H-8}" text-anchor="middle" class="ax">${x[0]}</text>`}).join('')}</svg>`;
+ const m26=(r.caixa&&r.caixa.meses)||[],pl=Array.isArray(orc.mensal)?orc.mensal:[],mx2=Math.max(1,...m26.map(x=>x[1]*1000),...pl.map(v=>v||0));
+ const Wb=1000,Hb=210,bx=(Wb-60)/12;
+ const comp=`<svg class="ev" viewBox="0 0 ${Wb} ${Hb}" role="img" aria-label="Despesa mensal de 2026 e orçamento de ${ciclo}">${MESES.map((mn,k)=>{const a=m26[k]?m26[k][1]*1000:0,b=pl[k]||0,ha=a/mx2*(Hb-50),hb=b/mx2*(Hb-50),xx=40+k*bx;return `${a?`<rect x="${xx+bx*.12}" y="${Hb-28-ha}" width="${bx*.36}" height="${ha}" rx="3" class="b26"><title>${mn}/2026: ${mil(a)}</title></rect>`:''}${b?`<rect x="${xx+bx*.52}" y="${Hb-28-hb}" width="${bx*.36}" height="${hb}" rx="3" class="b27"><title>${mn}/${ciclo}: ${mil(b)}</title></rect>`:''}<text x="${xx+bx/2}" y="${Hb-8}" text-anchor="middle" class="ax">${mn}</text>`}).join('')}</svg>`;
+ const t27=pl.reduce((a,b)=>a+(b||0),0);
+ const linhas=metas.map(m=>[m,ref26(D,m)]).filter(x=>x[1]||x[0].meta);
+ return `<div class="bl span2 b26wrap"><div class="hd"><div><span class="eyebrow">Ponto de partida</span><h3>Como foi 2026</h3></div><span class="cap">Fonte: ${esc(r.fonte)}</span></div>
+ <p class="r26res">${esc(r.resumo)}</p>
+ <div class="kpis k26"><div class="kpi"><b>${med}%</b><span>média dos ${kr} KRs</span></div><div class="kpi"><b>${mil(r.caixa.rec)}</b><span>receita de caixa jan–nov</span></div><div class="kpi"><b class="s-fo">−${mil(r.caixa.deficit)}</b><span>déficit coberto por reservas</span></div><div class="kpi"><b>${pico[1]}</b><span>atendidos/mês no pico (${esc(pico[0])})</span></div></div></div>
+ <div class="bl"><h3>Pilares em 2026</h3><p class="cap">Nota média dos KRs de cada pilar</p>${r.pilares.map(p=>`<div class="hb"><b>${esc(p[0])}</b><span>${p[3]}% · ${esc(p[4])}</span><div class="bar"><i style="width:${Math.min(100,p[3])}%;background:${cor(p[3])}"></i></div></div>`).join('')}</div>
+ <div class="bl"><h3>Captação por via em 2026</h3><p class="cap">Resultado sobre a meta do ano</p>${capt.map(x=>`<div class="hb"><b>${esc(x[0].replace('Captar via ',''))}</b><span>${esc(x[2])} de ${esc(x[1])} · ${x[3]}%</span><div class="bar"><i style="width:${Math.min(100,x[3])}%;background:${cor(x[3])}"></i></div></div>`).join('')}</div>
+ <div class="bl span2"><h3>Atendidos por mês em 2026</h3><p class="cap">${esc((r.impacto&&r.impacto.capac)||'')}</p>${graf}</div>
+ <div class="bl span2"><div class="hd"><div><h3>Despesa de 2026 x orçamento de ${esc(ciclo)}</h3><p class="cap">Despesa paga em 2026: ${mil(r.caixa.desp)} (jan–nov)${t27?` · orçamento ${esc(ciclo)}: ${mil(t27)} no ano`:''}</p></div><div class="leg" style="margin:0"><span><i class="l26"></i>2026 realizado</span><span><i class="l27"></i>${esc(ciclo)} planejado</span></div></div>${comp}</div>
+ ${linhas.length?`<div class="bl span2"><h3>Metas de ${esc(ciclo)} com a referência de 2026</h3><p class="cap">De onde partimos e onde queremos chegar. A situação vem dos check-ins.</p><div class="scroll"><table class="t26"><thead><tr><th>Meta</th><th>2026</th><th>Meta ${esc(ciclo)}</th><th>Situação</th></tr></thead><tbody>${linhas.map(([m,v])=>{const u=(m.checkins||[]).slice(-1)[0];return `<tr><td><b>${esc(m.indicador||m.titulo)}</b>${m.perspectiva?`<small>${esc(m.perspectiva)}</small>`:''}</td><td>${v?esc(v[0])+(v[1]?`<small>${esc(v[1])}</small>`:''):'—'}</td><td>${esc(m.meta||'—')}</td><td>${stp((u&&u.status)||m.status||'nao_iniciada')}${u?`<small>${esc(u.periodo)}: ${esc(u.valor??'')}</small>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`:''}
+ ${(r.riscos||[]).length?`<div class="bl span2"><h3>O que 2026 ensinou: riscos para ${esc(ciclo)}</h3><ul class="r26l">${r.riscos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`}
 function painelImp(id,o,D){
  const hoje=new Date().toISOString().slice(0,10);
  const metas=Array.isArray(D.metas)?D.metas:[],acoes=Array.isArray(D.acoes)?D.acoes:[],rit=Array.isArray(D.rituais)?D.rituais:[],pri=Array.isArray(D.prioridades)?D.prioridades:[];
@@ -422,6 +450,7 @@ function painelImp(id,o,D){
   <div class="kpi"><b>${feitas}<small>/${acoes.length}</small></b><span>ações concluídas${atras.length?` · <em class="s-fo">${atras.length} atrasada${atras.length>1?'s':''}</em>`:''}</span><div class="bar"><i style="width:${acoes.length?feitas/acoes.length*100:0}%;background:#7FA800"></i></div></div>
   <div class="kpi"><b>${prox?dbr(prox.proximaData).slice(0,5):'—'}</b><span>${prox?'próximo: '+esc(prox.nome):'próximo ritual'}</span></div>
  </div>
+ ${D.ref2026?`<div class="graf g26">${bloco2026(D)}</div><h2 class="sec27">Acompanhamento de ${esc(ciclo)}</h2>`:''}
  <div class="graf">
   <div class="bl span2"><div class="hd"><div><h3>Evolução das metas</h3><p class="cap">% de metas no rumo a cada mês e quantas tiveram check-in</p></div><div class="leg" style="margin:0"><span><i style="background:var(--dado)"></i>% no rumo</span><span><i style="background:var(--trilho)"></i>check-ins no mês</span></div></div>${per.length?evol:`<p class="vz">A linha aparece depois do primeiro check-in. <a href="#${id}-metas">Fazer check-in</a></p>`}</div>
   <div class="bl"><h3>Status das metas</h3><p class="cap">${metas.length} metas no ano</p><div class="dw">${donut(STO.map(([k])=>[cnt[k]||0,SC[k]]),String(metas.length),'metas')}${leg(cnt)}</div></div>
@@ -471,16 +500,29 @@ function ajustarPlan(){const fr=document.getElementById('planf');if(!fr)return;f
 addEventListener('resize',ajustarPlan);
 function abaPlan(id){return `<div class="planbar noprint"><div class="st" id="planst">Abrindo o planejamento...</div><span id="planmsg" class="st" role="status"></span><div class="tool" style="margin:0"><button class="btn s sm" id="planfs">Tela cheia</button></div></div><iframe id="planf" title="Planejamento estratégico" allowfullscreen></iframe>`}
 document.addEventListener('click',e=>{if(e.target.id!=='planfs')return;const fr=document.getElementById('planf');if(fr&&fr.requestFullscreen)fr.requestFullscreen().catch(()=>{});else if(fr&&fr.webkitRequestFullscreen)fr.webkitRequestFullscreen()});
+let PLAN_HTML=null;
+async function planoHtml(id){if(PLAN_HTML)return PLAN_HTML;
+ const kr=await SB.from('segredos').select('valor').eq('org_id',id).eq('nome','chave_planejamento').maybeSingle();
+ if(!kr.data)throw new Error('sem chave');
+ const raw=Uint8Array.from(atob(kr.data.valor),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ const bin=new Uint8Array(await (await fetch('/planejamento.bin',{cache:'no-cache'})).arrayBuffer());
+ const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:bin.slice(0,12)},key,bin.slice(12));
+ PLAN_HTML=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return PLAN_HTML}
+function extrairLit(html,nome){const k='const '+nome+'=';let i=html.indexOf(k);if(i<0)return null;i+=k.length;const ab=html[i],fe=ab==='{'?'}':']';let d=0;
+ for(let j=i;j<html.length;j++){const c=html[j];if(c===ab)d++;else if(c===fe){d--;if(!d){try{return new Function('return '+html.slice(i,j+1))()}catch(e){return null}}}}return null}
+const REF26_V=1;
+async function garantir2026(id){if(id!=='pensando-bem'||!SB||!SESS||garantir2026.on)return;const D0=lerImp(id);if(!D0||(D0.ref2026&&D0.ref2026.v===REF26_V))return;garantir2026.on=1;
+ try{const html=await planoHtml(id),R=extrairLit(html,'R26'),I=extrairLit(html,'INDICADORES')||[];if(!R)return;
+  const porNome={};I.forEach(x=>{if(R.ind&&R.ind[x.id])porNome[x.nome]=R.ind[x.id]});
+  const D=lerImp(id)||D0;
+  D.ref2026={v:REF26_V,fonte:extrairLit(html,'R26_FONTE')||'Relatório de Resultados 2026',resumo:R.resumo,pilares:R.pilares,comercial:R.comercial,impacto:R.impacto,caixa:{desp:R.caixa.desp,rec:R.caixa.rec,deficit:R.caixa.deficit,saldo:R.caixa.saldo,meses:R.caixa.meses,fontes:R.caixa.fontes},riscos:R.riscos,metas26:R.metas26,planejado:R.planejado,porNome};
+  if(D.exemplo){(D.metas||[]).forEach(m=>{m.checkins=[];m.status='nao_iniciada'});(D.acoes||[]).forEach(a=>a.status='nao_iniciada');(D.rituais||[]).forEach(r=>r.registros=[]);if(D.orcamento)D.orcamento.realizado=Array(12).fill(null);delete D.exemplo}
+  salvar(D,id);if(CUR===id&&(location.hash==='#'+id||location.hash==='#'+id+'-metas'))rota()}catch(e){}finally{garantir2026.on=0}}
 async function iniciarPlan(id){
  const st=()=>document.getElementById('planst'),fr=document.getElementById('planf');
  if(PLAN&&PLAN.timer){clearInterval(PLAN.timer)}PLAN={id,ult:{}};
  try{
-  const kr=await SB.from('segredos').select('valor').eq('org_id',id).eq('nome','chave_planejamento').maybeSingle();
-  if(!kr.data)throw new Error('sem chave');
-  const raw=Uint8Array.from(atob(kr.data.valor),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-  const bin=new Uint8Array(await (await fetch('/planejamento.bin',{cache:'no-cache'})).arrayBuffer());
-  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:bin.slice(0,12)},key,bin.slice(12));
-  const html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const html=await planoHtml(id);
   const rows=await SB.from('planejamento').select('chave,valor').eq('org_id',id);
   (rows.data||[]).forEach(r=>{try{localStorage.setItem(r.chave,r.valor);PLAN.ult[r.chave]=r.valor}catch(e){}});
   if(!fr)return;fr.srcdoc=html;
@@ -506,7 +548,7 @@ function levarAuto(pk){try{const fr=document.getElementById('planf');if(!fr||!PL
  const D=mesclar(lerImp(PLAN.id)||vazio(PLAN.id),P);salvar(D,PLAN.id);const s=document.getElementById('planst');if(s)s.textContent=`Tudo o que vocês responderem fica salvo e vai sozinho para o painel. Agora: ${D.metas.length} metas e ${D.acoes.length} ações.`}catch(x){}}
 function mesclar(D,P){
  const byId=a=>Object.fromEntries((a||[]).map(x=>[x.id,x]));
- if(D.exemplo){D={formato:'rummo.acompanhamento',versao:1,org:D.org,ciclo:P.ciclo||D.ciclo,metas:[],acoes:[],rituais:[],orcamento:{total:0,mensal:Array(12).fill(0),realizado:Array(12).fill(null)}}}
+ if(D.exemplo){D={ref2026:D.ref2026,formato:'rummo.acompanhamento',versao:1,org:D.org,ciclo:P.ciclo||D.ciclo,metas:[],acoes:[],rituais:[],orcamento:{total:0,mensal:Array(12).fill(0),realizado:Array(12).fill(null)}}}
  const om=byId(D.metas),oa=byId(D.acoes),orr=byId(D.rituais),pm=byId(P.metas);
  D.metas=(P.metas||[]).map(m=>{const o=om[m.id];return o?Object.assign({},m,{checkins:o.checkins||[],status:o.status||m.status}):Object.assign({checkins:[]},m)}).concat((D.metas||[]).filter(o=>!pm[o.id]&&(o.checkins||[]).length));
  D.acoes=(P.acoes||[]).map(a=>{const o=oa[a.id];return o?Object.assign({},a,{status:o.status||a.status}):a});
@@ -567,6 +609,7 @@ function abaMetas(D){
  const g={};D.metas.forEach((m,i)=>{(g[m.perspectiva||'Sem perspectiva']=g[m.perspectiva||'Sem perspectiva']||[]).push([m,i])});
  const ult=m=>m.checkins&&m.checkins.length?m.checkins[m.checkins.length-1]:null;
  return barraFerr()+`<p class="cap">${D.metas.length} metas. Faça o check-in do mês em cada uma: o painel se atualiza sozinho.</p>`+Object.entries(g).map(([pp,ms])=>`<div class="grp"><h3>${esc(pp)}</h3>${ms.map(([m,i])=>{const u=ult(m);return `<div class="card"><div class="t"><div><b>${esc(m.indicador||m.titulo)}</b><div class="meta">${[m.titulo!==m.indicador?m.titulo:'',m.meta?'Meta: '+m.meta:'',m.responsavel,m.frequencia].filter(Boolean).map(esc).join(' · ')}</div></div>${stp(m.status)}</div>
+ ${(v=>v?`<div class="meta">Em 2026: <b>${esc(v[0])}</b>${v[1]?' · '+esc(v[1]):''}</div>`:'')(ref26(D,m))}
  ${u?`<div class="meta">Último check-in ${esc(u.periodo)}: <b>${esc(u.valor??'')}</b>${u.comentario?' · '+esc(u.comentario):''}</div>`:''}
  <details><summary>Fazer check-in</summary><form class="fm" data-form="checkin" data-i="${i}"><label>Mês<select name="periodo">${MESES.map((x,k)=>`<option value="${D.ciclo||2027}-${String(k+1).padStart(2,'0')}">${x}/${D.ciclo||2027}</option>`).join('')}</select></label><label>Valor${m.unidade?' ('+esc(m.unidade)+')':''}<input name="valor" inputmode="decimal"></label><label>Status<select name="status">${optS(m.status==='nao_iniciada'?'no_rumo':m.status)}</select></label><label>Quem atualiza<input name="autor" value="${esc(m.responsavel||'')}"></label><label class="w2">Comentário<input name="comentario"></label><button class="btn p sm">Salvar check-in</button></form>
  ${m.checkins&&m.checkins.length?`<ul class="hist">${m.checkins.slice().reverse().map(c=>`<li>${esc(c.periodo)} · ${esc(c.valor??'')} · ${(STI[c.status]||['',''])[1]}${c.comentario?' · '+esc(c.comentario):''}${c.autor?' · '+esc(c.autor):''}</li>`).join('')}</ul>`:''}</details>
@@ -607,6 +650,7 @@ function espaco(id,aba){
  app.innerHTML=`<div class="shell${shellCls()}" id="shell">${ladoHtml(id,o,aba)}<div class="smain"><div class="mbar"><button id="mtog" class="mtog" aria-label="Mostrar ou recolher o menu" title="Menu">☰</button><span class="mt">${esc(tit)}</span></div><section class="band"><div class="in">
  <div class="cab">${marcaOrg(o,id)}<div><h1>${esc(o.nome)}</h1><p>${esc(o.desc)}</p></div></div>
  ${corpo}</div></section></div></div>`;
+ if(id==='pensando-bem')garantir2026(id);
  if(aba==='planejamento'){app.querySelector('.cab').style.display='none';app.querySelector('section').classList.add('planfull');iniciarPlan(id)}
 }
 const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).replace(/\./g,'').replace(',','.'));return isNaN(n)?null:n};
