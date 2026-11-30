@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUMMO: demonstração do planejamento estratégico</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Ben, consultor experiente, calmo e direto; linguagem simples, sem jargão.
+   IDEA: um caderno de planejamento que conversa: cada etapa é uma página com perguntas em cartões.
+   PICTURE: a trilha RUMMO: o caminho branco que sobe até o destino coral, repetido nas etapas.
+   COLOUR and TYPE: azul RUMMO #381A56 dominante, branco de respiro, coral #D9F301 como acento; Anton nos títulos, Plus Jakarta Sans no texto.
+   LAYOUT: barra lateral azul com logo e etapas; área central com um bloco por vez; painel do Ben à direita. */
+:root{color-scheme:light dark;
+--roxo:#381A56;--roxo2:#4B2470;--bege:#E9D8FF;--lima:#D9F301;
+--bg:light-dark(#F7F4FA,#160A22);--card:light-dark(#ffffff,#21132F);--ink:light-dark(#21132F,#F3EEF9);--mute:light-dark(#6B5C7B,#BBAACB);
+--line:light-dark(#E2D8EC,#3B2B4E);--soft:light-dark(#EFE8F7,#2C1B40);--bege-s:light-dark(#F6FBD0,#2F2A12);--sel:light-dark(#EFE8F7,#3A2454);--selb:light-dark(#381A56,#D9F301);
+--ok:light-dark(#1f7a4a,#7fd8a6);--warn:light-dark(#a35a00,#ffc46b);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;font-size:clamp(32px,4vw,46px);line-height:1.05}
+h2{font-size:22px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:.3em 0 .8em}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr) 330px;min-height:100vh}
+/* sidebar */
+.side{background:var(--roxo);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.side .logo{width:180px;margin:4px 6px 6px}
+.side .meta{font-size:13px;opacity:.8;padding:0 8px}
+.prog{background:rgba(255,255,255,.12);border-radius:12px;padding:12px}
+.prog b{font-size:28px;color:var(--lima)}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--lima);border-radius:8px;transition:width .4s}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;transition:transform .15s;border-radius:10px;font-size:14.5px;font-weight:600;min-height:44px;box-sizing:border-box}
+.nav button:hover{background:rgba(255,255,255,.08);transform:translateX(3px)}
+.nav button.on{background:#fff;color:var(--roxo)}
+.nav button:focus-visible{outline:2px solid var(--lima)}
+.nav{position:relative}.nav button.core{position:relative}.nav button.core::before{content:'';position:absolute;left:28px;top:-6px;height:8px;border-left:3px dotted rgba(255,96,106,.6)}.nav button svg{flex:none}.nav button.done small{color:var(--lima);opacity:1;font-weight:700}.nav button.on.done small{color:var(--roxo)}
+.badges{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}.bdg{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.55)}.bdg.ok{background:var(--lima);color:var(--roxo)}.bdg.big{width:40px;height:40px;font-size:20px;flex:none;background:var(--soft);color:var(--mute)}.bdg.big.ok{background:var(--lima);color:var(--roxo)}
+.nav .dot{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;border:2px solid rgba(255,255,255,.45)}
+.nav .on .dot{border-color:var(--roxo)}
+.nav .done .dot{background:var(--lima);border-color:var(--lima);color:var(--roxo)}
+.nav small{display:block;font-weight:500;opacity:.7;font-size:12px}
+.who{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}.who label{font-size:12px;font-weight:600;opacity:.85;display:block;margin-bottom:4px}.who select{width:100%;background:var(--roxo2);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 8px;font:inherit;font-weight:700}.who select option{background:#fff;color:#21132F;font-weight:600}.espban{border-left:6px solid var(--ec)!important;background:light-dark(#fff,#241a33);color:var(--ink)}.espban .hint{color:var(--ink);opacity:.85}.cxR,.cxG{border-radius:8px;padding:8px 10px;font-size:13.5px;color:var(--ink);border-left:4px solid}.cxR{background:light-dark(#f3eef9,#1c2740);border-color:#2f62d0}.cxG{background:light-dark(#fff0f5,#3a1d2b);border-color:#c2185b}.who.vazio{outline:2px solid var(--lima)}
+.pomo{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:12px}.pomo .tm{font-size:24px;font-weight:800;color:var(--lima);font-variant-numeric:tabular-nums;line-height:1}.pomo .md{font-size:11.5px;opacity:.85;font-weight:600}.pomo button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.15);font-size:13px}.pomo button:hover{background:rgba(255,255,255,.28)}.pomo button:focus-visible{outline:2px solid var(--lima)}.pomo select{background:transparent;color:#fff;border:0;font:inherit;font-size:11.5px;padding:0;opacity:.85}.pomo select option{color:#000}.pomo.pausa .tm{color:var(--bege)}
+.side .foot{margin-top:auto;font-size:12px;opacity:.75;padding:0 8px}
+.sync{display:inline-flex;align-items:center;gap:6px}.sync i{width:8px;height:8px;border-radius:50%;background:#aaa}.sync.ok i{background:var(--lima)}
+/* main */
+main{padding:28px clamp(16px,3vw,44px) 80px;max-width:980px;width:100%;margin:0 auto}
+.crumb{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.lead{font-size:17px;color:var(--mute);max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}
+.card.hl{border-color:var(--roxo);box-shadow:0 0 0 3px light-dark(#E4D9F0,#2E1A45)}
+.q .why{font-size:14px;color:var(--mute);background:var(--soft);border-radius:10px;padding:8px 12px;margin:6px 0 12px}
+.q .why b{color:var(--ink)}
+.q h3{font-size:18px}
+.follow{border-left:4px solid var(--lima);background:light-dark(#FAFDE3,#2F2A12)}
+.follow .tag{background:var(--lima);color:#21132F}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{cursor:pointer;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px;font-size:15px;font-weight:500;text-align:left;display:inline-flex;align-items:center;gap:8px}
+.opt:hover{border-color:var(--selb)}
+.opt.on{background:var(--sel);border-color:var(--selb);font-weight:700}
+.opt.x{border-style:dashed;color:var(--mute)}
+.opt.x.on{color:var(--ink)}
+.opt .ck{width:18px;height:18px;border-radius:5px;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-size:12px}
+.opt.r .ck{border-radius:50%}
+.opt.on .ck{background:var(--roxo);border-color:var(--roxo);color:#fff}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.t-fato{background:light-dark(#efe8f7,#17304a)}.t-perc{background:light-dark(#fdf0d8,#40300f)}.t-hip{background:light-dark(#F3EEF9,#2E1A45)}
+.t-sep{background:light-dark(#EFE8F7,#3A2454);color:light-dark(#381A56,#E4D9F0)}.sep{border:1px dashed var(--bege);border-radius:12px;padding:10px 12px;margin:10px 0;background:light-dark(#FBF9FD,rgba(255,255,255,.03))}.doc .t-sep{background:#EFE8F7;color:#381A56}
+.t-ok{background:light-dark(#dff5e7,#123a24);color:var(--ok)}.t-pend{background:light-dark(#fde7e4,#46201c);color:var(--bad)}.t-ia{background:var(--lima);color:#21132F}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:12px 20px;min-height:44px;font-weight:700;font-size:15px;background:var(--soft);color:var(--ink)}
+.btn.p{background:var(--lima);color:#381A56;font-size:16px}
+.btn.d{background:var(--roxo);color:#fff}
+.btn.g{background:transparent;border:1.5px solid var(--line)}
+.btn.s{padding:7px 12px;min-height:36px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.steps button{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:20px;background:var(--soft);color:var(--mute)}
+.steps button.on{background:var(--roxo);color:#fff}
+.steps button.ok{box-shadow:inset 0 0 0 2px var(--lima)}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+label.f{display:block;font-size:13.5px;font-weight:600;margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.scale{display:flex;gap:4px;flex-wrap:wrap}
+.scale button{cursor:pointer;width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.scale button.on{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+.scale button.ref{box-shadow:inset 0 -4px 0 var(--bege)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.mx td select{min-width:140px}
+.sector{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.gauge{position:relative;height:14px;background:var(--soft);border-radius:8px}
+.gauge i{position:absolute;top:0;bottom:0;left:0;border-radius:8px;background:var(--bege)}
+.gauge u{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--roxo);border-radius:2px;text-decoration:none}
+.gauge s{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--lima);outline:1px solid var(--roxo);border-radius:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:clamp(17px,1.7vw,24px);font-weight:800;color:var(--roxo);white-space:nowrap;letter-spacing:-.01em}
+:root[data-theme=dark] .kpi b{color:var(--lima)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kpi b{color:var(--lima)}}
+.kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.hero{background:var(--roxo);color:#fff;border-radius:20px;padding:26px;position:relative;overflow:hidden}
+.hero h1{color:#fff}.hero p{color:#E4D9F0}
+.hero .q0{font-size:clamp(18px,2.2vw,24px);font-weight:700;color:var(--lima);max-width:30ch}
+.trail{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:18px}
+.trail div{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 10px;font-size:12.5px;line-height:1.25;font-weight:600;cursor:pointer;min-width:0;overflow-wrap:break-word;hyphens:auto}.trail div small{display:block;font-weight:500;opacity:.75;font-size:11px;margin-top:2px}
+.trail div b{display:block;font-size:clamp(17px,1.5vw,20px);color:var(--lima);margin-bottom:4px}
+.trail div.done{background:var(--lima);color:var(--roxo)}.trail div.done b{color:var(--roxo)}
+/* consultant panel */
+.ai{background:var(--card);border-left:1px solid var(--line);padding:20px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.ai h2{font-size:17px;display:flex;align-items:center;gap:8px}
+.ai .av{width:34px;height:34px;border-radius:50%;background:var(--roxo);display:grid;place-items:center;flex:none}
+.ai .av img{width:24px}
+.ins{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;background:var(--bg)}
+.ins .tag{margin-bottom:4px}
+.ins.contradicao{border-left:4px solid var(--bad)}.ins.risco{border-left:4px solid var(--warn)}.ins.lacuna{border-left:4px solid var(--bege)}.ins.padrao{border-left:4px solid var(--roxo)}.ins.pergunta{border-left:4px solid var(--lima)}
+.ai .out{white-space:pre-wrap;font-size:14px;background:var(--soft);border-radius:12px;padding:12px;margin-top:8px}
+.aitoggle{display:none}
+/* docs */
+.doc{background:#fff;color:#21132F;border-radius:12px;padding:44px clamp(18px,5vw,56px);border:1px solid var(--line);font-size:14.5px}
+.doc h1{color:#381A56;font-size:30px}.doc h2{color:#381A56;font-size:20px;border-bottom:3px solid #D9F301;padding-bottom:4px;margin-top:28px}.doc h3{color:#381A56;margin-top:16px}
+.doc table{font-size:13px}.doc th{color:#6B5C7B}.doc td,.doc th{border-color:#E2D8EC}
+.doc .cover{background:#381A56;color:#fff;border-radius:12px;padding:34px;margin-bottom:24px}
+.doc .cover img{width:220px}.doc .cover h1{color:#fff;margin-top:20px}.doc .cover p{color:#E9D8FF}
+.doc .pend{color:#b3261e;font-weight:600}
+.doc .tag{background:#EFE8F7;color:#21132F}.doc .t-ok{background:#dff5e7;color:#1f7a4a}.doc .t-pend{background:#fde7e4;color:#b3261e}.doc .t-ia{background:#D9F301;color:#381A56}.doc .t-hip{background:#F3EEF9}
+.doc ul{padding-left:20px}
+.pb{break-before:page}
+.lock{text-align:center;padding:40px 20px}
+.lock .big{font-size:48px;color:var(--bege)}
+.org{display:flex;flex-direction:column;align-items:center;gap:14px}
+.org .lvl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.org .nd{border:2px solid var(--roxo);border-radius:12px;padding:8px 12px;background:var(--card);font-size:13px;text-align:center;min-width:140px}
+.org .nd b{display:block;font-size:14px}
+.org .nd.socios{background:var(--roxo);color:#fff}
+.org .nd.ext{border-style:dashed}
+.org .nd.off{opacity:.45;text-decoration:line-through}
+.fig{position:relative;min-height:420px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--roxo);color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:50;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(7,17,46,.6);display:grid;place-items:center;z-index:40;padding:16px}
+.modal>div{background:var(--card);border-radius:16px;padding:22px;max-width:520px;width:100%}
+.mini{font-size:13px}
+.list-item{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--bg)}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+@media (max-width:1180px){.app{grid-template-columns:240px minmax(0,1fr)}.ai{position:fixed;right:0;top:0;width:min(380px,92vw);z-index:30;transform:translateX(100%);transition:transform .3s;box-shadow:-10px 0 30px rgba(0,0,0,.2)}.ai.open{transform:none;visibility:visible}.ai:not(.open){visibility:hidden}.aitoggle{display:inline-flex;position:fixed;right:14px;bottom:14px;z-index:31}}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto}.nav{flex-direction:row;overflow-x:auto}.nav button{flex:none}.nav small{display:none}.side .foot{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.trail{grid-template-columns:repeat(2,minmax(0,1fr))}.sector{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.hero h1{font-size:clamp(40px,6vw,72px)}
+.ai .av{background:var(--roxo)}
+@media (prefers-reduced-motion:no-preference){.side .lt{animation:lgc .5s cubic-bezier(.2,.8,.3,1) both}.side .lo{transform-box:fill-box;transform-origin:center;animation:lgp .55s .55s cubic-bezier(.3,1.6,.5,1) both}}
+@keyframes lgc{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}@keyframes lgp{from{transform:scale(0)}to{transform:scale(1)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="marca" viewBox="0 0 120 120"><g transform="translate(14 0) skewX(-12)" fill="currentColor"><rect x="20" y="42" width="34" height="10" rx="5" fill-opacity=".4"/><rect x="28" y="56" width="44" height="10" rx="5" fill-opacity=".7"/><rect x="36" y="70" width="30" height="10" rx="5" fill-opacity=".4"/></g><circle cx="88" cy="61" r="15" fill="var(--dot,#D9F301)"/></symbol><symbol id="pal" viewBox="0 0 316 100"><g transform="scale(.916)"><g transform="translate(4 92) skewX(-12)" font-family="Anton,Impact,sans-serif" font-size="100"><text fill="currentColor" letter-spacing="1">RUMMO</text></g><circle cx="322" cy="84" r="10" fill="var(--dot,#D9F301)"/></g></symbol></defs></svg>
+<div class="app">
+<aside class="side">
+<div style="padding:4px 8px"><svg viewBox="0 0 316 100" style="width:130px;display:block" role="img" aria-label="RUMMO."><g transform="scale(.916)"><g transform="translate(4 92) skewX(-12)" font-family="Anton,Impact,sans-serif" font-size="100"><text class="lt" style="animation-delay:0.10s" x="0" fill="#fff">R</text><text class="lt" style="animation-delay:0.20s" x="48.7" fill="#fff">U</text><text class="lt" style="animation-delay:0.30s" x="97" fill="#fff">M</text><text class="lt" style="animation-delay:0.40s" x="172.6" fill="#fff">M</text><text class="lt" style="animation-delay:0.50s" x="248.2" fill="#fff">O</text></g><circle class="lo" cx="322" cy="84" r="10" fill="#D9F301"/></g></svg><div style="font-size:12px;font-weight:600;opacity:.8;margin-top:4px">Gestão estratégica para organizações sociais</div><div id="orgname" style="font-size:18px;font-weight:800;line-height:1.2;margin-top:14px"></div></div>
+<div class="meta" id="orgmeta"></div>
+<div class="prog"><div id="lvl"></div><div class="row between" style="margin-top:10px;border-top:1px solid rgba(255,255,255,.15);padding-top:8px"><span style="font-size:12.5px;font-weight:600;opacity:.85">Planejamento concluído</span><b id="pg" style="font-size:18px">0%</b></div><div class="bar" style="height:5px"><i id="pgb" style="width:0"></i></div></div>
+<nav class="nav" id="nav"></nav>
+<div class="foot">Protótipo de demonstração. As respostas ficam salvas só neste navegador.</div>
+</aside>
+<main id="main" tabindex="-1"></main>
+<aside class="ai" id="ai"></aside>
+</div>
+<button class="btn d aitoggle" id="aitog">Falar com o Ben</button>
+<div class="toast" id="toast" role="status"></div>
+<div id="modal"></div>
+<script>
+// ====== BIBLIOTECA DE SUGESTÕES (editável pela organização) ======
+const EXTRAS=['Ainda não sabemos','Precisamos discutir'];
+const LIB0={
+ perfis:[
+  ['Direção executiva','Plano e metas anuais definidos e acompanhados; Meta anual de captação atingida; Orçamento equilibrado e caixa saudável; Relação ativa com conselho, parceiros e financiadores; Equipe com papéis claros'],
+  ['Coordenação de projetos','Atividades acontecendo conforme o planejado; Metas de público e frequência atingidas; Relatórios e prestações de contas no prazo; Indicadores de impacto coletados e organizados'],
+  ['Administrativo-financeiro','Fluxo de caixa atualizado toda semana; Contas pagas e recebidas sem atraso; Previsto x realizado mensal para a direção; Prestações de contas aprovadas sem pendências'],
+  ['Captação de recursos','Meta de captação do período atingida; Funil de prospecção ativo e atualizado; Projetos submetidos a editais e leis de incentivo; Base de doadores recorrentes crescendo'],
+  ['Comunicação','Calendário de conteúdo cumprido; Cobertura das atividades e eventos; Materiais institucionais atualizados para captação; Relatório mensal de métricas'],
+  ['Educador(a) ou oficineiro(a)','Atividades dadas conforme o planejamento; Frequência registrada e mantida; Evolução dos participantes acompanhada'],
+  ['Serviço social e psicossocial','Cadastro e diagnóstico das famílias atualizados; Encaminhamentos à rede feitos e acompanhados; Casos de risco identificados e acompanhados'],
+  ['Apoio operacional','Espaços abertos, limpos e funcionando; Compras no prazo e dentro do custo; Manutenções em dia; Apoio a eventos sem falhas']
+ ],
+ receitas:['Doações de pessoas físicas','Doação mensal recorrente','Empresas parceiras','Leis de incentivo','Editais públicos','Editais de fundações e institutos','Termo de fomento ou colaboração com governo','Emenda parlamentar','Venda de produtos ou serviços (negócio social)','Eventos e campanhas'],
+ indicadores:[
+  ['imp','Frequência média','Presenças ÷ presenças previstas × 100','≥ 80%'],
+  ['imp','Permanência dos participantes','Concluem ÷ iniciam × 100','≥ 75%'],
+  ['imp','Satisfação do público (NPS)','Nota média de recomendação (0 a 10)','≥ 8'],
+  ['imp','Pessoas atendidas no ano','Total de pessoas diferentes atendidas','Definir pela capacidade'],
+  ['imp','Mudança percebida nos participantes','Participantes que relatam melhora ÷ respondentes × 100','≥ 70%'],
+  ['fin','Valor captado x meta','Captado ÷ meta × 100','≥ 80%'],
+  ['fin','Receita recorrente','Receita recorrente ÷ receita total × 100','≥ 30%'],
+  ['fin','Reserva financeira','Reserva ÷ custo fixo mensal','≥ 3 meses'],
+  ['fin','Número de fontes de receita relevantes','Fontes com mais de 10% da receita','≥ 4'],
+  ['proc','Atividades executadas','Realizadas ÷ planejadas × 100','≥ 90%'],
+  ['proc','Prestação de contas no prazo','Entregues no prazo ÷ previstas × 100','100%'],
+  ['proc','Processos críticos documentados','Documentados ÷ críticos × 100','≥ 70%'],
+  ['proc','Desvio do orçamento','|Realizado − previsto| ÷ previsto × 100','≤ 10%'],
+  ['apr','Metas estratégicas atingidas','Atingidas ÷ definidas × 100','≥ 80%'],
+  ['apr','Funções com responsabilidades escritas','Funções com descrição ÷ total × 100','100%'],
+  ['apr','Pesquisa de clima da equipe','Aplicações no ano','2 por ano'],
+  ['apr','Horas de formação da equipe','Horas de formação ÷ pessoas','≥ 20 h/pessoa']
+ ],
+ forcas:['Impacto real e reconhecido pela comunidade','Equipe comprometida','Boa relação com parceiros','Prestação de contas organizada','Metodologia própria','Presença forte no território','Comunicação ativa nas redes'],
+ fracos:['Rotinas pouco estabelecidas','Dependência de pessoas-chave','Captação instável','Poucas fontes de receita','Indicadores pouco sistematizados','Responsabilidades pouco claras','Sem reserva financeira','Decisões concentradas em poucas pessoas'],
+ objetivos:['Profissionalizar a captação e diversificar receitas','Medir e comunicar o impacto com dados','Padronizar processos e rotinas','Formar novas lideranças na equipe','Fortalecer a governança e o conselho','Ampliar o alcance com qualidade','Criar reserva financeira','Documentar a metodologia']
+};
+const PERSP=[
+ {id:'imp',nome:'Impacto e público',q:'Que transformação precisamos gerar para as pessoas e o território?',objs:['Melhorar a qualidade das atividades','Aumentar a permanência dos participantes','Ampliar o alcance','Medir resultados','Melhorar a experiência do público']},
+ {id:'fin',nome:'Sustentabilidade financeira',q:'Como garantimos recursos e parcerias que sustentem a missão?',objs:['Diversificar fontes de receita','Ampliar receita recorrente','Fortalecer parcerias','Melhorar a previsibilidade financeira','Criar reserva']},
+ {id:'proc',nome:'Processos internos',q:'Em que precisamos ser excelentes para entregar com qualidade?',objs:['Padronizar processos','Melhorar a gestão de projetos','Melhorar a prestação de contas','Profissionalizar a captação','Reduzir retrabalho']},
+ {id:'apr',nome:'Pessoas e aprendizagem',q:'Que capacidades precisamos desenvolver para sustentar os resultados?',objs:['Desenvolver competências da equipe','Clarificar responsabilidades','Reduzir dependência de pessoas-chave','Usar melhor os indicadores','Formar lideranças']}
+];
+const ORC_CATS=['Pessoas e serviços','Despesas operacionais','Projetos e atividades','Investimentos','Comunicação e captação','Outros'];
+const REC_ST=['Garantida','Provável','A conquistar'];
+
+// ====== ORGANIZAÇÃO DE EXEMPLO (fictícia) ======
+function DEMO(){const id=()=>Math.random().toString(36).slice(2,9);
+ const st=[['proj','Projetos','Executa as atividades com o público e cuida da qualidade do que é entregue.'],['oper','Operação','Cuida dos espaços, compras e rotinas para que o trabalho aconteça.'],['fin','Financeiro','Organiza caixa, contas e prestação de contas.'],['capt','Captação e comunicação','Conecta a organização a doadores, parceiros e à comunidade.'],['gest','Gestão e pessoas','Cuida da estratégia, do time e da governança.']].map(([i,n,p])=>({id:i,nome:n,papel:p}));
+ return {demo:1,
+  org:{nome:'Associação Maré Alta',causa:'Educação, cultura e geração de renda para jovens',cidade:'Bairro fictício de Vila Serena (exemplo)',fundacao:'2016',publico:'350 jovens e famílias por ano',ano:'2027',equipe:'14 pessoas (9 CLT, 5 voluntárias)',orc:'',rec:''},
+  setores:st,
+  lideres:[{id:id(),nome:'Marina',cargo:'Coordenação geral'},{id:id(),nome:'Paulo',cargo:'Coordenação de projetos'},{id:id(),nome:'Luíza',cargo:'Administrativo-financeiro'}],
+  objAnt:['Abrir uma nova turma de tecnologia','Conquistar duas empresas parceiras','Organizar a prestação de contas mensal','Lançar campanha de doação recorrente'].map(t=>({id:id(),txt:t})),
+  meta:{missao:'',visao:'',valores:''},
+  a:{ng_quem:['Jovens','Famílias'],ng_como:['Educação','Cultura e arte','Geração de renda'],ng_comp:['Transparência','Execução e compromisso','Colaboração','Respeito às pessoas']},
+  t:{ng_porque:'Porque os jovens do bairro não tinham onde aprender, criar e se preparar para o trabalho perto de casa.',ng_10anos:'Jovens do bairro estudando, trabalhando e liderando projetos na própria comunidade.'},
+  rec:[['Leis de incentivo','Provável',180000],['Empresas parceiras','Garantida',90000],['Doações de pessoas físicas','Garantida',40000],['Editais de fundações e institutos','A conquistar',120000],['Venda de produtos ou serviços (negócio social)','Provável',30000]].map(([f,s,v])=>({id:id(),fonte:f,status:s,valor:v})),
+  desp:[['Pessoas e serviços','Equipe fixa',260000],['Despesas operacionais','Aluguel, água, luz e internet',48000],['Projetos e atividades','Materiais e lanches das turmas',36000],['Comunicação e captação','Campanhas e materiais',12000],['Investimentos','Computadores do laboratório',25000]].map(([c,i,v])=>({id:id(),cat:c,item:i,valor:v}))
+ }}
+
+{
+const LS='rumo_proto_v1',LSU='rumo_proto_ui';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const blank=()=>({v:1,org:{nome:'',causa:'',cidade:'',fundacao:'',publico:'',ano:String(new Date().getFullYear()+1),equipe:'',orc:'',rec:''},setores:[],lideres:[],objAnt:[],meta:{missao:'',visao:'',valores:''},a:{},t:{},notas:{},objSt:{},objDec:{},resp:{},func:[],bscObj:{},bsc:[],prio:[],rec:[],desp:[],conf:{},ia:{},rasc:null,lib:JSON.parse(JSON.stringify(LIB0))});
+const fresh=d=>Object.assign(blank(),d||{});
+let st=null;try{st=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+let S=st?fresh(st):fresh(DEMO());
+let UI={step:'painel',blk:{}};try{Object.assign(UI,JSON.parse(localStorage.getItem(LSU)||'{}'))}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const has=(v,x)=>Array.isArray(v)?v.includes(x):v===x;
+const real=v=>(Array.isArray(v)?v:[]).filter(x=>!EXTRAS.includes(x));
+const answered=v=>v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&!v.length);
+const ORG=()=>S.org.nome||'a organização';
+const ANO=()=>S.org.ano||'o próximo ano';
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}},250)}
+function saveUI(){try{localStorage.setItem(LSU,JSON.stringify(UI))}catch(e){}}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+
+// ====== VALORES VIRAM NÍVEIS ======
+function valores(){return String(S.meta.valores||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(':');return i>0?{n:l.slice(0,i).trim(),d:l.slice(i+1).trim()}:{n:l,d:''}}).slice(0,6)}
+function niveis(){const v=valores();const L=v.length?v:[{n:'Primeiros passos',d:'Registrem os valores na etapa Identidade: cada valor vira um nível aqui.'},{n:'Caminho traçado',d:''},{n:'Plano de pé',d:''},{n:'Rumo firme',d:''}];return L.map((x,i)=>({...x,min:i*Math.round(600/L.length)}))}
+function xp(){let p=0;Object.values(S.a).forEach(v=>{if(answered(v))p+=10});Object.values(S.t).forEach(v=>{if(v&&String(v).trim())p+=8});['missao','visao','valores'].forEach(k=>{if(S.meta[k].trim())p+=30});p+=Object.keys(S.notas).length*10+Object.keys(S.objSt).length*8+S.bsc.length*15+(S.rec.length+S.desp.length)*5+S.func.length*8+Object.keys(S.conf).length*40;return p}
+function nivelIx(p){let i=0;niveis().forEach((n,k)=>{if(p>=n.min)i=k});return i}
+
+// ====== PERGUNTAS ======
+const QD={};
+const STEPS=[
+ {id:'painel',nome:'Painel',sub:'Visão geral',ico:'⌂'},
+ {id:'cad',nome:'Cadastro',sub:'Quem somos',ico:'1',obj:'Registrar os dados básicos da organização. Tudo o que vier depois se adapta a este cadastro: setores, lideranças, objetivos do ano passado e orçamento.',blocks:[
+  {t:'Dados básicos',render:'rCad'},
+  {t:'Setores e lideranças',render:'rSetores'},
+  {t:'O ano que passou',render:'rObjAnt'},
+  {t:'Orçamento (opcional)',render:'rOrcSimples'}]},
+ {id:'ident',nome:'Identidade',sub:'Missão, visão e valores',ico:'2',obj:'Ter missão, visão e valores escritos com as palavras de vocês. Se ainda não existem, as perguntas norteadoras ajudam a construir; o Ben propõe rascunhos e vocês escolhem e editam.',blocks:[
+  {t:'Perguntas norteadoras',items:[
+   {id:'ng_porque',q:'Por que a organização existe? Que problema ninguém estava resolvendo?',why:'A resposta é a semente da missão.',type:'long'},
+   {id:'ng_quem',q:'Para quem trabalhamos?',why:'Missão boa diz para quem existe.',type:'multi',opts:['Crianças e adolescentes','Jovens','Mulheres','Famílias','Pessoas idosas','Pessoas com deficiência','Comunidade ou território','Outras organizações']},
+   {id:'ng_como',q:'Como fazemos? O que entregamos?',why:'Ajuda a separar o que é central do que é acessório.',type:'multi',opts:['Educação','Cultura e arte','Esporte','Geração de renda','Assistência social','Saúde','Meio ambiente','Tecnologia','Moradia e território','Defesa de direitos']},
+   {id:'ng_10anos',q:'Que mudança queremos ver daqui a 10 anos?',why:'A resposta é a semente da visão.',type:'long'},
+   {id:'ng_onde',q:'Onde queremos chegar como organização?',why:'Define a ambição da visão.',type:'single',opts:['Referência no nosso bairro ou cidade','Referência no estado','Referência nacional','Levar nosso modelo para outros territórios']},
+   {id:'ng_comp',q:'Que comportamentos não negociamos?',why:'Comportamentos inegociáveis viram valores. Escolham até 5.',type:'pick',max:5,opts:['Transparência','Respeito às pessoas','Coragem','Execução e compromisso','Colaboração','Escuta','Alegria','Inovação','Cuidado com os recursos','Protagonismo da comunidade']}]},
+  {t:'Missão, visão e valores',render:'rIdent'}]},
+ {id:'diag',nome:'Diagnóstico',sub:'Onde estamos',ico:'3',obj:'Olhar para o ano que passou com honestidade: como está cada setor, o que foi entregue e o que travou.',blocks:[
+  {t:'Momento da organização',items:[
+   {id:'dg_mom',q:'Como vocês descrevem o momento atual?',why:'O momento muda o tipo de decisão: crescer, consolidar ou proteger.',type:'single',opts:['Crescendo','Consolidando o que já existe','Reorganizando a casa','Sob pressão financeira','Recomeçando']},
+   {id:'dg_forcas',q:'Quais são as nossas forças?',why:'O plano deve se apoiar no que já funciona.',type:'multi',lib:'forcas'},
+   {id:'dg_fracos',q:'O que mais nos trava hoje?',why:'Escolham com honestidade: é daqui que saem as prioridades.',type:'multi',lib:'fracos'}]},
+  {t:'Notas dos setores',render:'rNotas'},
+  {t:'Objetivos do ano passado',render:'rObjSt'}]},
+ {id:'pap',nome:'Papéis',sub:'Quem responde pelo quê',ico:'4',obj:'Deixar claro quem responde por cada setor e o que cada função precisa entregar.',blocks:[
+  {t:'Responsáveis por setor',render:'rResp'},
+  {t:'Funções e entregas',render:'rFunc'},
+  {t:'Acompanhamento',items:[
+   {id:'pp_rito',q:'Com que frequência a liderança vai acompanhar o plano?',why:'Frequência demais vira microgestão; de menos, os desvios chegam tarde.',type:'single',opts:['Semanal','Quinzenal','Mensal','Trimestral']},
+   {id:'pp_atraso',q:'Como vamos agir quando houver atraso?',why:'Regra combinada antes evita conflito pessoal depois.',type:'single',opts:['Responsável apresenta plano de correção em 7 dias','Levar para a reunião de acompanhamento','Rever meta ou prazo com justificativa','Realocar recursos ou pessoas']}]}]},
+ {id:'metas',nome:'Metas',sub:'Prioridades e BSC',ico:'5',obj:'Escolher poucas prioridades e transformá-las em metas com indicador, linha de base, meta e responsável (Balanced Scorecard).',blocks:[
+  {t:'Prioridades do ano',render:'rPrio'},
+  {t:'Objetivos por perspectiva',render:'rBscObj'},
+  {t:'Quadro de metas',render:'rBsc'}]},
+ {id:'orc',nome:'Orçamento',sub:'Receitas, despesas e equipe',ico:'6',obj:'Ver se o plano cabe no dinheiro: receitas por grau de certeza, despesas por categoria e três cenários.',blocks:[
+  {t:'Receitas',render:'rRec'},
+  {t:'Despesas',render:'rDesp'},
+  {t:'Cenários',render:'rCen'}]},
+ {id:'rev',nome:'Revisão',sub:'Pendências e coerência',ico:'7'},
+ {id:'docs',nome:'Plano estratégico',sub:'Documento final',ico:'8'},
+ {id:'lib',nome:'Biblioteca',sub:'Sugestões editáveis',ico:'≡'}
+];
+const CORE=()=>STEPS.filter(s=>s.blocks);
+function qOpts(q){return q.lib?S.lib[q.lib]:q.opts}
+function renderQ(q){QD[q.id]=q;const v=S.a[q.id];let h=`<div class="card q" id="q-${q.id}"><h3>${esc(q.q)}</h3>`;
+ if(q.why)h+=`<div class="why"><b>Por que isso importa?</b> ${esc(q.why)}</div>`;
+ if(q.type==='long')h+=`<textarea data-path="t.${q.id}" rows="3" maxlength="800" placeholder="Escrevam com as palavras de vocês">${esc(S.t[q.id]||'')}</textarea>`;
+ else{const multi=q.type!=='single';h+=`<div class="opts" role="${multi?'group':'radiogroup'}">`+[...qOpts(q).map(o=>optBtn(q.id,o,has(v,o),multi)),...EXTRAS.map(o=>optBtn(q.id,o,has(v,o),multi,1))].join('')+'</div>';
+  h+=`<p class="hint" style="margin-top:8px">${q.type==='pick'?'Escolham até '+q.max+'.':multi?'Pode marcar mais de uma.':''}</p>`;
+  h+=`<details class="note" ${S.t[q.id]?'open':''}><summary class="mini" style="color:var(--mute)">✎ Escrever com nossas palavras (opcional)</summary><textarea data-path="t.${q.id}" rows="2" maxlength="600">${esc(S.t[q.id]||'')}</textarea></details>`}
+ const hint=hintQ(q);if(hint)h+=`<div class="ins pergunta" style="margin-top:12px"><span class="tag t-ia">Ben</span><div>${esc(hint)}</div></div>`;
+ return h+'</div>'}
+function optBtn(id,o,on,multi,x){return `<button class="opt ${multi?'':'r'} ${x?'x':''} ${on?'on':''}" data-q="${esc(id)}" data-v="${esc(o)}" aria-pressed="${on}"><span class="ck">${on?'✓':''}</span>${esc(o)}</button>`}
+function clickOpt(id,val){const q=QD[id];let v=S.a[id];
+ if(q.type==='single')S.a[id]=v===val?undefined:val;
+ else{v=Array.isArray(v)?[...v]:[];if(v.includes(val))v=v.filter(x=>x!==val);else if(EXTRAS.includes(val))v=[val];else{v=v.filter(x=>!EXTRAS.includes(x));if(q.type==='pick'&&v.length>=q.max){toast('Máximo de '+q.max+'. Desmarquem uma antes.');return}v.push(val)}S.a[id]=v}
+ save();render()}
+function hintQ(q){const v=S.a[q.id];if(!answered(v)&&!(S.t[q.id]||'').trim())return'';
+ if(has(v,'Precisamos discutir'))return 'Fica como pendência na Revisão. Definam quem traz a informação e até quando.';
+ if(has(v,'Ainda não sabemos'))return 'Sem problema. Registrei como informação a buscar.';
+ if(q.id==='dg_fracos'&&real(v).length>=5)return 'Muitos pontos travando ao mesmo tempo. Na etapa Metas, escolham no máximo 3 prioridades para atacar primeiro.';
+ if(q.id==='dg_mom'&&v==='Sob pressão financeira')return 'Com pressão financeira, o cenário de sobrevivência do orçamento merece atenção especial.';
+ if(q.id==='ng_comp')return 'Esses comportamentos podem virar os valores de '+ORG()+'. Na próxima tela eu proponho rascunhos com eles.';
+ return ''}
+function blockDone(s,b){if(b.items)return b.items.every(q=>q.type==='long'?(S.t[q.id]||'').trim():answered(S.a[q.id]));
+ const r=b.render;if(r==='rCad')return !!(S.org.nome&&S.org.causa);if(r==='rSetores')return S.setores.length>0&&S.lideres.length>0;if(r==='rObjAnt')return S.objAnt.length>0;if(r==='rOrcSimples')return true;
+ if(r==='rIdent')return !!(S.meta.missao.trim()&&S.meta.visao.trim()&&S.meta.valores.trim());if(r==='rNotas')return S.setores.length&&S.setores.every(x=>S.notas[x.id]&&S.notas[x.id].h!=null&&S.notas[x.id].d!=null);
+ if(r==='rObjSt')return S.objAnt.every(o=>S.objSt[o.id]);if(r==='rResp')return S.setores.every(x=>S.resp[x.id]);if(r==='rFunc')return S.func.length>0;
+ if(r==='rPrio')return S.prio.length>0;if(r==='rBscObj')return Object.values(S.bscObj).some(a=>a.length);if(r==='rBsc')return S.bsc.length>0&&S.bsc.every(x=>x.meta);
+ if(r==='rRec')return S.rec.length>0;if(r==='rDesp')return S.desp.length>0;if(r==='rCen')return S.rec.length>0&&S.desp.length>0;return false}
+function stepPct(s){const d=s.blocks.filter(b=>blockDone(s,b)).length;return Math.round((d+(S.conf[s.id]?1:0))/(s.blocks.length+1)*100)}
+function totalPct(){const c=CORE();return Math.round(c.reduce((t,s)=>t+stepPct(s),0)/c.length)}
+
+// ====== NAVEGAÇÃO ======
+function ring(p,on,done,ico){const r=15,c=2*Math.PI*r;return `<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="${r}" fill="${done?'var(--lima)':'none'}" stroke="rgba(255,255,255,.22)" stroke-width="3"/><circle cx="19" cy="19" r="${r}" fill="none" stroke="var(--lima)" stroke-width="3" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 19 19)" stroke-linecap="round"/><text x="19" y="23.5" text-anchor="middle" font-size="12" font-weight="800" fill="${done?'var(--roxo)':on?'var(--roxo)':'#fff'}">${done?'✓':ico}</text></svg>`}
+function renderNav(){const p=xp(),N=niveis(),i=nivelIx(p),n=N[i],nx=N[i+1];
+ $('#orgname').textContent=S.org.nome||'Sua organização';$('#orgmeta').textContent='Planejamento estratégico '+(S.org.ano||'');
+ $('#lvl').innerHTML=`<div style="font-size:12px;opacity:.8">Nível ${i+1} de ${N.length}${valores().length?' · seus valores':''}</div><b style="font-size:20px">${esc(n.n)}</b>${n.d?`<div style="font-size:12px;opacity:.85">${esc(n.d)}</div>`:''}<div class="bar"><i style="width:${nx?Math.min(100,(p-n.min)/(nx.min-n.min)*100):100}%"></i></div><div style="font-size:12px;opacity:.75;margin-top:4px">${p} pontos${nx?' · próximo: '+esc(nx.n)+' em '+nx.min:''}</div>`;
+ const t=totalPct();$('#pg').textContent=t+'%';$('#pgb').style.width=t+'%';
+ $('#nav').innerHTML=STEPS.map(s=>{const on=UI.step===s.id,done=!!S.conf[s.id];return `<button class="${on?'on':''} ${s.blocks?'core':''} ${done?'done':''}" data-go="${s.id}" ${on?'aria-current="page"':''}>${s.blocks?ring(stepPct(s),on,done,s.ico):`<span class="dot">${s.ico}</span>`}<span>${esc(s.nome)}<small>${esc(s.sub)}</small></span></button>`}).join('')}
+function go(id){UI.step=id;saveUI();render();window.scrollTo({top:0});$('#ai').classList.remove('open')}
+function render(){renderNav();const s=STEPS.find(x=>x.id===UI.step)||STEPS[0];let h;
+ h=s.id==='painel'?rPainel():s.id==='rev'?rRev():s.id==='docs'?rDocs():s.id==='lib'?rLib():rStep(s);
+ $('#main').innerHTML=(S.demo?`<div class="card" style="padding:10px 16px;margin-top:0;background:var(--bege-s);border-color:var(--bege)"><span class="mini"><b>Organização de exemplo (fictícia).</b> Explorem à vontade; para usar com a sua, vão ao Painel e comecem em branco.</span></div>`:'')+h;renderAI()}
+function rStep(s){const bl=[...s.blocks,{t:'Confirmar etapa',render:'rConf'}];const i=Math.min(UI.blk[s.id]||0,bl.length-1),b=bl[i];
+ let h=`<div class="crumb">${esc(s.nome)} · ${esc(s.sub)}</div><h1>${esc(b.t)}</h1>`;
+ if(i===0)h+=`<div class="card" style="background:var(--bege-s);border-color:var(--bege)"><b>Objetivo desta etapa.</b> ${esc(s.obj)}</div>`;
+ h+=`<div class="steps" role="tablist">${bl.map((x,k)=>`<button class="${k===i?'on':''} ${k<bl.length-1&&blockDone(s,x)?'ok':''}" data-blk="${k}">${esc(x.t)}</button>`).join('')}</div>`;
+ if(b.render)h+=R[b.render](s);if(b.items)h+=b.items.map(renderQ).join('');
+ h+=`<div class="pager"><button class="btn g" data-blk="${i-1}" ${i===0?'disabled':''}>← Voltar</button><span class="hint">Tela ${i+1} de ${bl.length}</span>${i<bl.length-1?`<button class="btn p" data-blk="${i+1}">Continuar →</button>`:''}</div>`;return h}
+const R={};
+R.rConf=s=>{const pend=s.blocks.filter(b=>!blockDone(s,b)).map(b=>b.t);const c=S.conf[s.id];
+ return `<div class="card">${pend.length?`<p>Ainda faltam: <b>${pend.map(esc).join(', ')}</b>. Vocês podem confirmar mesmo assim; o que faltar aparece como pendência na Revisão.</p>`:'<p>Tudo preenchido nesta etapa. 👏</p>'}${c?`<p><span class="tag t-ok">Confirmada em ${esc(c)}</span></p><button class="btn g" data-unconf="${s.id}">Reabrir etapa</button>`:`<button class="btn d" data-conf="${s.id}">Confirmar etapa e seguir</button>`}</div>`};
+
+// ---- campos genéricos ----
+const inp=(path,val,ph,type)=>`<input type="${type||'text'}" data-path="${path}" value="${esc(val??'')}" placeholder="${esc(ph||'')}" ${type==='number'?'inputmode="numeric" min="0"':''}>`;
+const fld=(l,path,val,ph,type)=>`<div><label class="f">${esc(l)}</label>${inp(path,val,ph,type)}</div>`;
+const sel=(path,val,opts,ph)=>`<select data-path="${path}"><option value="">${esc(ph||'Selecione')}</option>${opts.map(o=>`<option ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+const delB=(k,id)=>`<button class="btn s g" data-del="${k}" data-id="${id}" aria-label="Remover">✕</button>`;
+
+// ---- Cadastro ----
+R.rCad=()=>{const o=S.org;return `<div class="card"><div class="grid2">${fld('Nome da organização *','org.nome',o.nome,'Ex.: Associação Nossa Comunidade')}${fld('Causa ou área de atuação *','org.causa',o.causa,'Ex.: Educação e cultura para jovens')}${fld('Cidade ou território','org.cidade',o.cidade,'Ex.: Bairro, cidade e estado')}${fld('Ano de fundação','org.fundacao',o.fundacao,'Ex.: 2015')}${fld('Público atendido por ano','org.publico',o.publico,'Ex.: 300 pessoas')}${fld('Tamanho da equipe','org.equipe',o.equipe,'Ex.: 8 pessoas')}${fld('Ano do planejamento','org.ano',o.ano,'Ex.: 2027')}</div></div>`};
+R.rSetores=()=>`<div class="card"><h3>Setores ou áreas</h3><p class="hint">Como vocês dividem o trabalho. O diagnóstico, os responsáveis e as funções usam esta lista.</p>${S.setores.map(s=>`<div class="list-item"><div class="grid2"><div><label class="f">Setor</label>${inp(`setores#${s.id}.nome`,s.nome,'Ex.: Projetos')}</div><div><label class="f">Papel do setor</label>${inp(`setores#${s.id}.papel`,s.papel,'O que este setor garante')}</div></div><div style="text-align:right;margin-top:6px">${delB('setores',s.id)}</div></div>`).join('')}<div class="row"><button class="btn s" data-add="setores">+ Setor</button>${S.setores.length?'':`<button class="btn s g" data-act="setpad">Usar setores sugeridos</button>`}</div></div>
+<div class="card"><h3>Lideranças</h3><p class="hint">Quem conduz o planejamento e responde pelos setores. Pode ser uma pessoa só ou várias.</p>${S.lideres.map(l=>`<div class="list-item"><div class="grid2"><div><label class="f">Nome</label>${inp(`lideres#${l.id}.nome`,l.nome,'Nome')}</div><div><label class="f">Cargo ou papel</label>${inp(`lideres#${l.id}.cargo`,l.cargo,'Ex.: Coordenação geral')}</div></div><div style="text-align:right;margin-top:6px">${delB('lideres',l.id)}</div></div>`).join('')}<button class="btn s" data-add="lideres">+ Liderança</button></div>`;
+R.rObjAnt=()=>`<div class="card"><h3>Objetivos que vocês tinham para o ano passado</h3><p class="hint">Se não havia um plano escrito, listem o que vocês queriam conseguir. No Diagnóstico, vocês dizem o que aconteceu com cada um.</p>${S.objAnt.map((o,i)=>`<div class="row" style="margin:8px 0;flex-wrap:nowrap"><b style="width:22px">${i+1}.</b><div style="flex:1">${inp(`objAnt#${o.id}.txt`,o.txt,'Ex.: Conquistar duas empresas parceiras')}</div>${delB('objAnt',o.id)}</div>`).join('')}<button class="btn s" data-add="objAnt">+ Objetivo</button></div>`;
+R.rOrcSimples=()=>`<div class="card"><h3>Números do ano que passou</h3><p class="hint">Opcional. Um valor aproximado já ajuda o Ben a ler o tamanho do desafio. O orçamento detalhado fica na etapa Orçamento.</p><div class="grid2">${fld('Orçamento anual (R$)','org.orc',S.org.orc,'Ex.: 500000','number')}${fld('Receita realizada (R$)','org.rec',S.org.rec,'Ex.: 420000','number')}</div>${+S.org.orc&&+S.org.rec?`<div class="ins ${+S.org.rec<+S.org.orc?'risco':'padrao'}" style="margin-top:12px"><span class="tag t-ia">Ben</span> A receita cobriu ${Math.round(S.org.rec/S.org.orc*100)}% do orçamento.</div>`:''}</div>`;
+
+// ---- Identidade ----
+let SAMPLE=null,aiBusy=false;
+function rascLocal(){const q=real(S.a.ng_quem).map(x=>x.toLowerCase()),c=real(S.a.ng_como).map(x=>x.toLowerCase()),comp=real(S.a.ng_comp),lug=S.org.cidade||'nosso território',porq=(S.t.ng_porque||'').trim(),dez=(S.t.ng_10anos||'').trim(),onde=S.a.ng_onde||'Referência no nosso bairro ou cidade';
+ const pq=q.length?q.join(', ').replace(/, ([^,]*)$/,' e $1'):'pessoas e comunidades',cm=c.length?c.join(', ').replace(/, ([^,]*)$/,' e $1'):'oportunidades';
+ const ond={'Referência no nosso bairro ou cidade':'na nossa cidade','Referência no estado':'no estado','Referência nacional':'no Brasil','Levar nosso modelo para outros territórios':'em novos territórios'}[onde]||'na nossa região';
+ const tags={'Transparência':['#PortaAberta','Falamos a verdade, mostramos os números e prestamos contas.'],'Respeito às pessoas':['#OlhoNoOlho','Cada pessoa é tratada com dignidade e escuta.'],'Coragem':['#BoraFazer','Encaramos os desafios mesmo quando dá medo.'],'Execução e compromisso':['#MãoNaMassa','O que combinamos, entregamos.'],'Colaboração':['#JuntoÉMais','Ninguém faz sozinho: somamos forças.'],'Escuta':['#OuvidoAberto','Decidimos depois de ouvir quem vive a realidade.'],'Alegria':['#ComBrilho','Trabalho sério também é feito com alegria.'],'Inovação':['#JeitoNovo','Testamos, aprendemos e melhoramos.'],'Cuidado com os recursos':['#CadaRealConta','Cada recurso é usado com responsabilidade.'],'Protagonismo da comunidade':['#AQuiÉNosso','A comunidade decide e lidera junto.']};
+ const vals=(comp.length?comp:['Transparência','Execução e compromisso','Colaboração']).slice(0,5);
+ return {missao:[`Promover ${cm} para ${pq} de ${lug}, abrindo caminhos para uma vida com mais oportunidades.`,`Existimos ${porq?'porque '+porq.replace(/^porque\s*/i,'').replace(/\.$/,'').toLowerCase():'para transformar realidades'}: por isso levamos ${cm} a ${pq}.`,`Transformar a vida de ${pq} por meio de ${cm}, junto com a comunidade.`],
+  visao:[`Até ${(+S.org.ano||2027)+5}, ser reconhecida ${ond} como ${S.org.causa?'referência em '+S.org.causa.toLowerCase():'referência no que fazemos'}.`,dez?`Ver ${dez.replace(/\.$/,'').replace(/^./,m=>m.toLowerCase())}, com ${ORG()} como parte dessa mudança.`:`Ver ${pq} com oportunidades reais ${ond}.`,`Ser a organização que ${pq} e parceiros procuram primeiro quando o assunto é ${cm}.`],
+  valores:[vals.map(v=>(tags[v]||['#'+v.replace(/\s+/g,''),''])[0]+': '+v).join('\n'),vals.map(v=>v+': '+(tags[v]||['',''])[1]).join('\n'),vals.map(v=>(tags[v]||['#'+v.replace(/\s+/g,''),''])[0]+': '+(tags[v]||['',''])[1]).join('\n')]}}
+async function gerarRasc(){if(aiBusy)return;const base=rascLocal();if(!SAMPLE){S.rasc={...base,ia:0};save();render();return}
+ aiBusy=true;render();
+ const p=`Você é o Ben, consultor de planejamento estratégico para organizações sociais brasileiras. Escreva em português do Brasil simples, sem jargão.\nOrganização: ${S.org.nome||'sem nome'}; causa: ${S.org.causa||'?'}; território: ${S.org.cidade||'?'}; público: ${real(S.a.ng_quem).join(', ')||'?'}; o que faz: ${real(S.a.ng_como).join(', ')||'?'}.\nPor que existe: ${S.t.ng_porque||'?'}\nMudança em 10 anos: ${S.t.ng_10anos||'?'}\nAmbição: ${S.a.ng_onde||'?'}\nComportamentos inegociáveis: ${real(S.a.ng_comp).join(', ')||'?'}\nTarefa: proponha 3 rascunhos de missão (1 frase, até 30 palavras), 3 de visão (1 frase com horizonte de tempo) e 3 conjuntos de valores (3 a 5 valores, um por linha, no formato "#HashtagCurta: descrição curta"). Não invente fatos nem números. Responda só com JSON: {"missao":["..","..",".."],"visao":["..","..",".."],"valores":["linha1\\nlinha2","..",".."]}`;
+ try{const r=await SAMPLE(p,{cache:false});const m=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(m[0]);const ok=k=>Array.isArray(j[k])&&j[k].length?j[k].slice(0,3).map(String):base[k];S.rasc={missao:ok('missao'),visao:ok('visao'),valores:ok('valores'),ia:1}}
+ catch(e){S.rasc={...base,ia:0};toast(e&&e.code==='not_granted'?'IA não autorizada. Mostrei rascunhos automáticos.':'Não consegui consultar a IA. Mostrei rascunhos automáticos.')}
+ aiBusy=false;save();render()}
+R.rIdent=()=>{const r=S.rasc;const box=(k,l,ph,rows)=>`<div class="card"><h3>${l}</h3><textarea data-path="meta.${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(S.meta[k])}</textarea>${r&&r[k]?`<p class="hint" style="margin:10px 0 4px">Rascunhos do Ben${r.ia?' (IA)':''}. Escolham um e editem à vontade:</p>${r[k].map((x,i)=>`<div class="ins" style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;white-space:pre-line">${esc(x)}</div><button class="btn s ${S.meta[k]===x?'d':''}" data-usar="${k}" data-i="${i}">${S.meta[k]===x?'Escolhido':'Usar'}</button></div>`).join('')}`:''}</div>`;
+ const v=valores();
+ return `<div class="card" style="background:var(--bege-s);border-color:var(--bege)"><div class="row between"><div style="flex:1 1 300px"><b>Ainda não têm missão, visão ou valores escritos?</b><br><span class="hint">Respondam às perguntas norteadoras da tela anterior e peçam rascunhos ao Ben. Quem já tem, só cola o texto abaixo.</span></div><button class="btn d" data-act="rasc" ${aiBusy?'disabled':''}>${aiBusy?'Escrevendo rascunhos…':r?'Gerar novos rascunhos':'Ben, sugira rascunhos'}</button></div></div>
+ ${box('missao','Missão','Por que existimos, para quem e como',3)}${box('visao','Visão','Onde queremos chegar e até quando',3)}${box('valores','Valores (um por linha: "Nome: descrição")','#Transparência: mostramos os números e prestamos contas',5)}
+ <div class="card"><h3>Seus valores viram os níveis da jornada</h3><p class="hint">Conforme vocês avançam no planejamento, sobem de nível. Cada nível leva o nome de um valor de ${esc(ORG())}.</p>${v.length?`<div class="trail" style="margin-top:8px">${niveis().map((n,i)=>`<div style="background:var(--soft);cursor:default" class="${i<=nivelIx(xp())?'done':''}"><b style="color:var(--roxo)">${i+1}</b>${esc(n.n)}<small>${esc(n.d)}</small></div>`).join('')}</div>`:'<p class="hint">Escrevam os valores acima para ver os níveis.</p>'}</div>`};
+
+// ---- Diagnóstico ----
+R.rNotas=()=>S.setores.length?`<div class="card"><p class="hint">De 0 a 10: como cada setor está hoje e onde precisa estar ao fim de ${esc(ANO())}.</p>${S.setores.map(s=>{const n=S.notas[s.id]||{};const sc=k=>`<div class="scale">${[...Array(11).keys()].map(i=>`<button class="${n[k]===i?'on':''}" data-nota="${s.id}" data-k="${k}" data-v="${i}" aria-label="${i}">${i}</button>`).join('')}</div>`;return `<div style="padding:14px 0;border-top:1px solid var(--line)"><div class="row between"><b>${esc(s.nome)}</b>${n.h!=null&&n.d!=null?`<span class="tag ${n.d-n.h>=4?'t-pend':'t-ok'}">distância ${n.d-n.h}</span>`:''}</div>${s.papel?`<p class="hint" style="margin:2px 0 8px">${esc(s.papel)}</p>`:''}<label class="f">Hoje</label>${sc('h')}<label class="f">Desejado</label>${sc('d')}</div>`}).join('')}</div>${radarCard()}`:`<div class="card">Cadastrem os setores primeiro. <button class="btn s" data-go="cad">Ir ao Cadastro</button></div>`;
+function radarCard(){const L=S.setores.filter(s=>S.notas[s.id]&&S.notas[s.id].h!=null);if(L.length<3)return'';const W=340,c=170,r=100,n=L.length;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+Math.cos(a)*r*v/10,c+Math.sin(a)*r*v/10]};const poly=k=>L.map((s,i)=>pt(i,S.notas[s.id][k]??0).join(',')).join(' ');
+ return `<div class="card"><h3>Radar dos setores</h3><svg viewBox="0 0 ${W} ${W}" style="width:100%;max-width:400px;display:block;margin:auto" role="img" aria-label="Radar com nota de hoje e desejada por setor">${[2,4,6,8,10].map(v=>`<polygon points="${L.map((s,i)=>pt(i,v).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`).join('')}<polygon points="${poly('d')}" fill="none" stroke="var(--lima)" stroke-width="3" stroke-dasharray="6 4"/><polygon points="${poly('h')}" fill="var(--roxo)" fill-opacity=".25" stroke="var(--roxo)" stroke-width="2"/>${L.map((s,i)=>{const[x,y]=pt(i,11.6);return `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc(s.nome.length>16?s.nome.slice(0,15)+'…':s.nome)}</text>`}).join('')}</svg><p class="hint" style="text-align:center">Área cheia: hoje · linha tracejada: desejado</p></div>`}
+const OST=['Concluído','Avançou em parte','Não avançou','Abandonado'],ODEC=['Manter','Reformular','Concluir de vez','Encerrar'];
+R.rObjSt=()=>S.objAnt.length?`<div class="card">${S.objAnt.map(o=>`<div style="padding:12px 0;border-top:1px solid var(--line)"><b>${esc(o.txt||'Objetivo sem nome')}</b><div class="opts" style="margin-top:6px">${OST.map(x=>`<button class="opt r ${S.objSt[o.id]===x?'on':''}" style="min-height:36px;padding:6px 11px;font-size:13.5px" data-ost="${o.id}" data-v="${esc(x)}"><span class="ck">${S.objSt[o.id]===x?'✓':''}</span>${x}</button>`).join('')}</div>${S.objSt[o.id]&&S.objSt[o.id]!=='Concluído'?`<label class="f">E para ${esc(ANO())}?</label><div class="opts">${ODEC.map(x=>`<button class="opt r ${S.objDec[o.id]===x?'on':''}" style="min-height:36px;padding:6px 11px;font-size:13.5px" data-odec="${o.id}" data-v="${esc(x)}"><span class="ck">${S.objDec[o.id]===x?'✓':''}</span>${x}</button>`).join('')}</div>`:''}</div>`).join('')}</div>`:`<div class="card">Nenhum objetivo do ano passado cadastrado. <button class="btn s" data-go="cad">Cadastrar</button></div>`;
+
+// ---- Papéis ----
+const lidNomes=()=>S.lideres.map(l=>l.nome+(l.cargo?' ('+l.cargo+')':'')).filter(x=>x.trim());
+R.rResp=()=>`<div class="card"><p class="hint">Uma pessoa responde por cada setor, mesmo que muita gente ajude. Quando todo mundo é responsável, ninguém é.</p><div class="scroll"><table class="stack"><thead><tr><th>Setor</th><th>Responsável</th></tr></thead><tbody>${S.setores.map(s=>`<tr><td><b>${esc(s.nome)}</b></td><td>${sel('resp.'+s.id,S.resp[s.id],[...lidNomes(),'Pendente de definição'])}</td></tr>`).join('')}</tbody></table></div></div>`;
+const perfil=n=>S.lib.perfis.find(p=>p[0]===n);
+R.rFunc=()=>`<div class="card"><p class="hint">Liste as funções (não as pessoas). O perfil puxa as entregas esperadas da Biblioteca, que vocês podem editar.</p>${S.func.map(f=>{const p=perfil(f.perfil);return `<div class="list-item"><div class="grid3"><div><label class="f">Função</label>${inp(`func#${f.id}.nome`,f.nome,'Ex.: Coordenação pedagógica')}</div><div><label class="f">Setor</label>${sel(`func#${f.id}.setor`,f.setor,S.setores.map(s=>s.nome))}</div><div><label class="f">Perfil de referência</label>${sel(`func#${f.id}.perfil`,f.perfil,S.lib.perfis.map(p=>p[0]),'Sem perfil')}</div></div>${p?`<p class="mini" style="margin:10px 0 0"><b>Entregas esperadas:</b></p><ul class="mini" style="margin:4px 0">${p[1].split(';').map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div style="text-align:right">${delB('func',f.id)}</div></div>`}).join('')}<div class="row"><button class="btn s" data-add="func">+ Função</button>${S.func.length?'':`<button class="btn s g" data-act="funcsug">Sugerir funções a partir da Biblioteca</button>`}</div></div>`;
+
+// ---- Metas ----
+function prioOpts(){const fromAnt=S.objAnt.filter(o=>/Manter|Reformular/.test(S.objDec[o.id]||'')).map(o=>o.txt);return [...new Set([...fromAnt,...S.lib.objetivos])].filter(Boolean)}
+R.rPrio=()=>`<div class="card"><h3>Quais são as 3 prioridades de ${esc(ORG())} em ${esc(ANO())}?</h3><div class="why"><b>Por que isso importa?</b> Prioridade demais é prioridade nenhuma. Os objetivos do ano passado que vocês decidiram manter ou reformular aparecem primeiro.</div><div class="opts">${prioOpts().map(o=>{const on=S.prio.includes(o);return `<button class="opt ${on?'on':''}" data-prio="${esc(o)}"><span class="ck">${on?'✓':''}</span>${esc(o)}</button>`}).join('')}</div><label class="f">Outra prioridade</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="prionova" placeholder="Escrevam e adicionem"><button class="btn s" data-act="prioadd">Adicionar</button></div><p class="hint">${S.prio.length}/3 escolhidas.</p></div>`;
+R.rBscObj=()=>PERSP.map(p=>{const a=S.bscObj[p.id]||[];return `<div class="card"><h3>${esc(p.nome)}</h3><p class="hint">${esc(p.q)} Até 2.</p><div class="opts">${p.objs.map(o=>`<button class="opt ${a.includes(o)?'on':''}" data-bo="${p.id}" data-v="${esc(o)}"><span class="ck">${a.includes(o)?'✓':''}</span>${esc(o)}</button>`).join('')}</div></div>`}).join('');
+function indPara(pid){return S.lib.indicadores.filter(i=>i[0]===pid)}
+R.rBsc=()=>{const tem=Object.values(S.bscObj).some(a=>a.length);return `<div class="card"><div class="row between"><p class="hint" style="flex:1 1 280px;margin:0">Cada objetivo ganha um indicador da Biblioteca, linha de base, meta e responsável.</p><button class="btn d s" data-act="montabsc" ${tem?'':'disabled'}>Montar quadro com sugestões</button></div></div>${PERSP.map(p=>{const rows=S.bsc.filter(r=>r.persp===p.id);if(!rows.length)return'';return `<div class="card"><h3>${esc(p.nome)}</h3>${rows.map(r=>`<div class="list-item"><b>${esc(r.obj)}</b><div class="grid2" style="margin-top:6px"><div><label class="f">Indicador</label>${sel(`bsc#${r.id}.ind`,r.ind,indPara(p.id).map(i=>i[1]))}</div><div><label class="f">Responsável</label>${sel(`bsc#${r.id}.resp`,r.resp,lidNomes())}</div><div><label class="f">Linha de base (hoje)</label>${inp(`bsc#${r.id}.base`,r.base,'Ex.: 62% ou "sem medição"')}</div><div><label class="f">Meta para ${esc(ANO())}</label>${inp(`bsc#${r.id}.meta`,r.meta,(S.lib.indicadores.find(i=>i[1]===r.ind)||[])[3]?'Referência: '+S.lib.indicadores.find(i=>i[1]===r.ind)[3]:'')}</div></div>${(()=>{const i=S.lib.indicadores.find(x=>x[1]===r.ind);return i?`<p class="mini" style="margin:8px 0 0">Fórmula: ${esc(i[2])}</p>`:''})()}<div style="text-align:right">${delB('bsc',r.id)}</div></div>`).join('')}</div>`}).join('')}`};
+
+// ---- Orçamento ----
+const recT=sts=>S.rec.filter(r=>sts.includes(r.status)).reduce((t,r)=>t+(+r.valor||0),0);
+const despT=()=>S.desp.reduce((t,d)=>t+(+d.valor||0),0);
+R.rRec=()=>`<div class="card"><p class="hint">Separem pelo grau de certeza. É isso que permite montar cenários honestos.</p>${S.rec.map(r=>`<div class="list-item"><div class="grid3"><div><label class="f">Fonte</label>${sel(`rec#${r.id}.fonte`,r.fonte,[...new Set([...S.lib.receitas,r.fonte].filter(Boolean))])}</div><div><label class="f">Situação</label>${sel(`rec#${r.id}.status`,r.status,REC_ST)}</div><div><label class="f">Valor no ano (R$)</label>${inp(`rec#${r.id}.valor`,r.valor,'0','number')}</div></div><div style="text-align:right;margin-top:6px">${delB('rec',r.id)}</div></div>`).join('')}<button class="btn s" data-add="rec">+ Fonte de receita</button><div class="kpis" style="margin-top:14px">${REC_ST.map(s=>`<div class="kpi"><span>${s}</span><b>${fmt(recT([s]))}</b></div>`).join('')}<div class="kpi"><span>Total</span><b>${fmt(recT(REC_ST))}</b></div></div></div>`;
+R.rDesp=()=>`<div class="card">${S.desp.map(d=>`<div class="list-item"><div class="grid3"><div><label class="f">Categoria</label>${sel(`desp#${d.id}.cat`,d.cat,ORC_CATS)}</div><div><label class="f">Item</label>${inp(`desp#${d.id}.item`,d.item,'Ex.: Aluguel')}</div><div><label class="f">Valor no ano (R$)</label>${inp(`desp#${d.id}.valor`,d.valor,'0','number')}</div></div><div style="text-align:right;margin-top:6px">${delB('desp',d.id)}</div></div>`).join('')}<button class="btn s" data-add="desp">+ Despesa</button><div class="kpis" style="margin-top:14px">${ORC_CATS.filter(c=>S.desp.some(d=>d.cat===c)).map(c=>`<div class="kpi"><span>${esc(c)}</span><b>${fmt(S.desp.filter(d=>d.cat===c).reduce((t,d)=>t+(+d.valor||0),0))}</b></div>`).join('')}<div class="kpi"><span>Total</span><b>${fmt(despT())}</b></div></div></div>`;
+function cen(){const D=despT();return [['Sobrevivência','Só receita garantida',recT(['Garantida'])],['Base','Garantida + provável',recT(['Garantida','Provável'])],['Ideal','Tudo, inclusive o que falta conquistar',recT(REC_ST)]].map(([n,d,r])=>({n,d,r,D,s:r-D}))}
+R.rCen=()=>{const C=cen(),mx=Math.max(1,...C.map(c=>Math.max(c.r,c.D)));return `<div class="card"><p class="hint">Despesa prevista: <b>${fmt(despT())}</b>. Cada barra mostra quanto a receita do cenário cobre.</p>${C.map(c=>`<div style="margin:16px 0"><div class="row between"><b>${c.n}</b><span class="tag ${c.s<0?'t-pend':'t-ok'}">${c.s<0?'Falta '+fmt(-c.s):'Sobra '+fmt(c.s)}</span></div><div class="hint">${c.d}</div><div class="gauge" style="margin-top:8px"><i style="width:${c.r/mx*100}%"></i><u style="left:calc(${c.D/mx*100}% - 2px)" title="Despesa"></u></div><div class="mini" style="margin-top:4px">Receita ${fmt(c.r)} · despesa ${fmt(c.D)}</div></div>`).join('')}<p class="hint">Traço escuro: despesa prevista.</p></div>${C[0].s<0?`<div class="ins risco"><span class="tag t-ia">Ben</span> Só com receita garantida, faltam ${fmt(-C[0].s)}. Vale definir agora o que corta primeiro se a captação não vier.</div>`:''}`};
+
+// ====== PAINEL ======
+function rPainel(){const t=totalPct(),C=CORE();
+ return `<div class="hero"><div class="crumb" style="color:#fff;opacity:.8">Planejamento estratégico ${esc(S.org.ano||'')}</div><h1>${esc(S.org.nome||'Sua organização')}</h1><p>${esc([S.org.causa,S.org.cidade].filter(Boolean).join(' · ')||'Comecem pelo cadastro: ele adapta todas as etapas à organização.')}</p><p class="q0">${S.meta.missao?esc(S.meta.missao):'Ainda sem missão escrita? As perguntas norteadoras ajudam a construir.'}</p><div class="trail">${C.map(s=>`<div class="${S.conf[s.id]?'done':''}" data-go="${s.id}" role="button" tabindex="0"><b>${stepPct(s)}%</b>${esc(s.nome)}<small>${esc(s.sub)}</small></div>`).join('')}</div></div>
+ <div class="kpis" style="margin-top:16px"><div class="kpi"><span>Concluído</span><b>${t}%</b></div><div class="kpi"><span>Setores</span><b>${S.setores.length}</b></div><div class="kpi"><span>Metas no quadro</span><b>${S.bsc.length}</b></div><div class="kpi"><span>Resultado (cenário base)</span><b>${S.rec.length||S.desp.length?fmt(cen()[1].s):'—'}</b></div></div>
+ <div class="card"><h3>Próximo passo</h3>${(()=>{const n=C.find(s=>!S.conf[s.id]);return n?`<p>Continuar em <b>${esc(n.nome)}</b>: ${esc(n.obj)}</p><button class="btn p" data-go="${n.id}">Ir para ${esc(n.nome)} →</button>`:`<p>Todas as etapas confirmadas. O plano está pronto.</p><button class="btn p" data-go="docs">Ver o plano estratégico →</button>`})()}</div>
+ <div class="card"><h3>Começar com a sua organização</h3><p class="hint">${S.demo?'Vocês estão vendo uma organização fictícia de exemplo.':'Os dados ficam salvos só neste navegador.'} Começar em branco apaga as respostas deste navegador; a Biblioteca de sugestões é mantida.</p><div class="row"><button class="btn d" data-act="novo">Começar em branco</button><button class="btn g" data-act="demo">Recarregar o exemplo</button></div></div>`}
+
+// ====== REVISÃO ======
+function insights(){const l=[],add=(step,tipo,txt)=>l.push({step,tipo,txt});
+ if(!S.meta.missao.trim())add('ident','lacuna','Missão ainda não escrita. Sem ela, fica difícil dizer o que é prioridade.');
+ if(!S.meta.valores.trim())add('ident','lacuna','Valores ainda não registrados: os níveis da jornada usam nomes genéricos.');
+ if(S.setores.length&&!S.lideres.length)add('cad','lacuna','Há setores mas nenhuma liderança cadastrada.');
+ const big=S.setores.filter(s=>{const n=S.notas[s.id];return n&&n.h!=null&&n.d!=null&&n.d-n.h>=4});if(big.length)add('diag','risco',`Distância grande entre hoje e o desejado em ${big.map(s=>s.nome).join(', ')}. Querer fechar tudo em um ano costuma frustrar; definam um degrau realista.`);
+ const tr=real(S.a.dg_fracos);if(tr.includes('Dependência de pessoas-chave')&&S.prio.length&&!S.prio.some(p=>/pessoa|lideran|processo|document/i.test(p)))add('metas','contradicao','Vocês apontaram dependência de pessoas-chave, mas nenhuma prioridade trata disso.');
+ if(tr.includes('Captação instável')&&!(S.bscObj.fin||[]).length)add('metas','contradicao','Captação instável no diagnóstico, mas nenhum objetivo financeiro no BSC.');
+ if(S.prio.length>3)add('metas','risco','Mais de 3 prioridades. Isso dilui energia e dinheiro.');
+ const resp={};S.setores.forEach(s=>{const r=S.resp[s.id];if(r&&r!=='Pendente de definição')resp[r]=(resp[r]||0)+1});Object.entries(resp).forEach(([n,c])=>{if(c>=3)add('pap','risco',`${n} responde por ${c} setores. Vale checar se cabe na agenda.`)});
+ S.bsc.filter(r=>!r.resp).length&&add('metas','lacuna',`${S.bsc.filter(r=>!r.resp).length} meta(s) sem responsável.`);
+ const C=cen();if(S.rec.length&&S.desp.length&&C[1].s<0)add('orc','risco',`No cenário base faltam ${fmt(-C[1].s)}. O plano ainda não cabe no dinheiro provável.`);
+ const conc=S.rec.length?Math.max(...S.rec.map(r=>+r.valor||0))/Math.max(1,recT(REC_ST)):0;if(conc>.4)add('orc','risco',`Uma única fonte responde por ${Math.round(conc*100)}% da receita prevista.`);
+ if(+S.org.orc&&despT()>+S.org.orc*1.3)add('orc','padrao',`As despesas previstas são ${Math.round(despT()/S.org.orc*100-100)}% maiores que o orçamento do ano passado.`);
+ Object.entries(S.a).forEach(([k,v])=>{if(has(v,'Precisamos discutir')){const st=STEPS.find(s=>(s.blocks||[]).some(b=>(b.items||[]).some(q=>q.id===k)));add(st?st.id:'rev','pergunta','Pendente: '+((QD[k]||{}).q||k))}});
+ return l}
+const TIPO={contradicao:'Contradição',risco:'Risco',lacuna:'Lacuna',padrao:'Padrão',pergunta:'Pendência'};
+const insHTML=i=>`<div class="ins ${i.tipo}"><span class="tag">${TIPO[i.tipo]}</span><div>${esc(i.txt)}</div></div>`;
+function rRev(){const ins=insights();const pend=CORE().flatMap(s=>s.blocks.filter(b=>!blockDone(s,b)).map(b=>[s,b]));
+ return `<div class="crumb">Revisão</div><h1>O plano está coerente?</h1><p class="lead">O Ben cruza as respostas de todas as etapas e aponta contradições, riscos e o que ainda falta.</p><div class="card"><h3>Pontos do Ben (${ins.length})</h3>${ins.length?ins.map(i=>insHTML(i)+'').join(''):'<p class="hint">Nada a apontar.</p>'}</div><div class="card"><h3>Telas incompletas (${pend.length})</h3>${pend.length?`<ul>${pend.map(([s,b])=>`<li><a href="#" data-go="${s.id}" data-gob="${s.blocks.indexOf(b)}">${esc(s.nome)} · ${esc(b.t)}</a></li>`).join('')}</ul>`:'<p>Tudo preenchido.</p>'}</div>`}
+
+// ====== DOCUMENTO ======
+function docHTML(){const P='<span class="pend">Pendente de definição</span>',o=S.org;
+ return `<div class="doc" id="doc"><div class="cover"><p style="margin:0">Plano estratégico ${esc(o.ano)}</p><h1>${esc(o.nome||'Organização')}</h1><p>${esc([o.causa,o.cidade].filter(Boolean).join(' · '))}</p></div>
+ <h2>Identidade</h2><p><b>Missão.</b> ${S.meta.missao?esc(S.meta.missao):P}</p><p><b>Visão.</b> ${S.meta.visao?esc(S.meta.visao):P}</p><p><b>Valores.</b></p>${valores().length?`<ul>${valores().map(v=>`<li><b>${esc(v.n)}</b>${v.d?': '+esc(v.d):''}</li>`).join('')}</ul>`:P}
+ <h2>Diagnóstico</h2><p><b>Momento:</b> ${esc(S.a.dg_mom||'—')}</p><p><b>Forças:</b> ${esc(real(S.a.dg_forcas).join('; ')||'—')}</p><p><b>O que nos trava:</b> ${esc(real(S.a.dg_fracos).join('; ')||'—')}</p>
+ <table><thead><tr><th>Setor</th><th>Responsável</th><th class="n">Hoje</th><th class="n">Desejado</th></tr></thead><tbody>${S.setores.map(s=>`<tr><td>${esc(s.nome)}</td><td>${S.resp[s.id]?esc(S.resp[s.id]):P}</td><td class="n">${S.notas[s.id]?.h??'—'}</td><td class="n">${S.notas[s.id]?.d??'—'}</td></tr>`).join('')}</tbody></table>
+ <h3>Objetivos do ano anterior</h3><ul>${S.objAnt.map(x=>`<li>${esc(x.txt)}: ${esc(S.objSt[x.id]||'sem avaliação')}${S.objDec[x.id]?' → '+esc(S.objDec[x.id]):''}</li>`).join('')}</ul>
+ <h2>Prioridades de ${esc(o.ano)}</h2>${S.prio.length?`<ol>${S.prio.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`:P}
+ <h2>Quadro de metas (BSC)</h2>${S.bsc.length?`<table><thead><tr><th>Perspectiva</th><th>Objetivo</th><th>Indicador</th><th>Base</th><th>Meta</th><th>Responsável</th></tr></thead><tbody>${S.bsc.map(r=>`<tr><td>${esc(PERSP.find(p=>p.id===r.persp).nome)}</td><td>${esc(r.obj)}</td><td>${esc(r.ind||'—')}</td><td>${esc(r.base||'—')}</td><td>${r.meta?esc(r.meta):P}</td><td>${r.resp?esc(r.resp):P}</td></tr>`).join('')}</tbody></table>`:P}
+ <h2>Funções e acompanhamento</h2><ul>${S.func.map(f=>`<li><b>${esc(f.nome||'Função')}</b> (${esc(f.setor||'sem setor')})${f.perfil?' · perfil '+esc(f.perfil):''}</li>`).join('')}</ul><p><b>Acompanhamento:</b> ${esc(S.a.pp_rito||'—')}. <b>Quando houver atraso:</b> ${esc(S.a.pp_atraso||'—')}.</p>
+ <h2>Orçamento</h2><table><thead><tr><th>Cenário</th><th class="n">Receita</th><th class="n">Despesa</th><th class="n">Resultado</th></tr></thead><tbody>${cen().map(c=>`<tr><td>${c.n}</td><td class="n">${fmt(c.r)}</td><td class="n">${fmt(c.D)}</td><td class="n">${fmt(c.s)}</td></tr>`).join('')}</tbody></table>
+ ${S.ia.rev?`<h2>Leitura do Ben</h2><p><span class="tag t-ia">Recomendação da IA</span></p><p style="white-space:pre-wrap">${esc(S.ia.rev.txt)}</p>`:''}
+ <p class="hint" style="margin-top:28px">Gerado em ${new Date().toLocaleDateString('pt-BR')}.</p></div>`}
+function rDocs(){return `<div class="crumb">Plano estratégico</div><h1>Documento final</h1><p class="lead">Junta tudo o que vocês decidiram. O que estiver vazio aparece como pendente.</p><div class="row" style="margin-bottom:12px"><button class="btn d" data-act="copiar">Copiar texto do plano</button><span class="hint">Cole no Google Docs ou Word para imprimir e compartilhar.</span></div>${docHTML()}`}
+
+// ====== BIBLIOTECA ======
+const LIBDEF=[['perfis','Perfis de função e entregas esperadas','Uma linha por perfil: Nome | entrega; entrega; entrega',x=>x.map(p=>p[0]+' | '+p[1]).join('\n'),t=>t.split('\n').map(l=>l.split('|')).filter(p=>p[0].trim()).map(p=>[p[0].trim(),(p[1]||'').trim()])],
+ ['receitas','Fontes de receita','Uma por linha',x=>x.join('\n'),t=>t.split('\n').map(x=>x.trim()).filter(Boolean)],
+ ['indicadores','Indicadores sociais e de gestão','Uma linha por indicador: perspectiva (imp, fin, proc ou apr) | nome | fórmula | referência',x=>x.map(i=>i.join(' | ')).join('\n'),t=>t.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(i=>i[1]&&PERSP.some(p=>p.id===i[0]))],
+ ['objetivos','Objetivos estratégicos sugeridos','Uma por linha',x=>x.join('\n'),t=>t.split('\n').map(x=>x.trim()).filter(Boolean)],
+ ['forcas','Forças comuns (diagnóstico)','Uma por linha',x=>x.join('\n'),t=>t.split('\n').map(x=>x.trim()).filter(Boolean)],
+ ['fracos','Pontos que travam (diagnóstico)','Uma por linha',x=>x.join('\n'),t=>t.split('\n').map(x=>x.trim()).filter(Boolean)]];
+function rLib(){return `<div class="crumb">Biblioteca</div><h1>Biblioteca de sugestões</h1><p class="lead">Tudo o que a plataforma sugere vem daqui. Cada organização pode ajustar à sua realidade: as mudanças aparecem nas etapas na hora.</p>${LIBDEF.map(([k,t,h,f])=>`<div class="card"><h3>${esc(t)}</h3><p class="hint">${esc(h)}</p><textarea data-lib="${k}" rows="${Math.min(12,S.lib[k].length+1)}">${esc(f(S.lib[k]))}</textarea></div>`).join('')}<button class="btn g" data-act="libreset">Restaurar sugestões originais</button>`}
+
+// ====== BEN ======
+function renderAI(){const s=STEPS.find(x=>x.id===UI.step)||STEPS[0];const ins=insights(),here=ins.filter(i=>i.step===s.id),ia=S.ia[s.id];const V=valores(),ix=CORE().findIndex(x=>x.id===s.id),val=V.length&&ix>=0?V[ix%V.length]:null;
+ $('#ai').innerHTML=`<div class="row between"><h2><span class="av"><svg viewBox="0 0 120 120" width="24" height="24" aria-hidden="true"><use href="#marca" style="color:#fff"/></svg></span>Ben, o consultor</h2><button class="btn s g" data-act="closeai" aria-label="Fechar">✕</button></div><p class="hint" style="margin-top:0">Facilitador, não autoridade: aponta padrões, contradições e lacunas. Quem decide são vocês.</p>
+ ${val?`<div class="ins" style="border-left:4px solid var(--roxo2)"><div><span class="mini" style="opacity:.8">Valor de ${esc(ORG())} em jogo nesta etapa</span><br><b>${esc(val.n)}</b>${val.d?`<br><span class="hint">${esc(val.d)}</span>`:''}</div></div>`:''}
+ ${(s.id==='painel'||s.id==='rev'?ins:here).map(insHTML).join('')||`<div class="ins"><div class="hint">Nada a apontar por enquanto.</div></div>`}
+ ${s.blocks||s.id==='rev'?`<div style="margin-top:16px"><h3 style="font-size:15px">Leitura aprofundada do Ben</h3><p class="hint">Com IA, o Ben lê as respostas à luz da missão e dos valores de ${esc(ORG())} e devolve interpretações, perguntas e riscos.</p>${SAMPLE?`<button class="btn d s" data-act="askai" ${aiBusy?'disabled':''}>${aiBusy?'Analisando…':'Pedir a leitura do Ben'}</button>`:'<p class="hint">A leitura com IA fica disponível quando a plataforma é aberta no Claude.</p>'}<div class="out" id="aiout" ${ia?'':'style="display:none"'}>${ia?`<span class="tag t-ia">Recomendação da IA</span> <span class="hint">${esc(ia.em)}</span>\n\n${esc(ia.txt)}`:''}</div></div>`:''}`}
+function resumo(){const o=S.org,L=[`Organização: ${o.nome} | causa: ${o.causa} | território: ${o.cidade} | público: ${o.publico} | equipe: ${o.equipe} | fundada em ${o.fundacao} | ano do plano: ${o.ano}`];
+ L.push('Missão: '+(S.meta.missao||'pendente'));L.push('Visão: '+(S.meta.visao||'pendente'));L.push('Valores: '+(S.meta.valores.replace(/\n/g,' | ')||'pendentes'));
+ L.push('Setores: '+S.setores.map(s=>`${s.nome} (hoje ${S.notas[s.id]?.h??'?'}, desejado ${S.notas[s.id]?.d??'?'}, responsável ${S.resp[s.id]||'?'})`).join('; '));
+ L.push('Objetivos do ano anterior: '+S.objAnt.map(x=>`${x.txt}: ${S.objSt[x.id]||'?'} → ${S.objDec[x.id]||'?'}`).join('; '));
+ STEPS.forEach(st=>(st.blocks||[]).forEach(b=>(b.items||[]).forEach(q=>{const v=S.a[q.id],t=S.t[q.id];if(answered(v)||t)L.push(`${q.q} → ${Array.isArray(v)?v.join('; '):v||''}${t?' | nas palavras deles: '+t:''}`)})));
+ L.push('Prioridades: '+S.prio.join('; '));S.bsc.forEach(r=>L.push(`Meta [${r.persp}] ${r.obj} | ${r.ind||'?'} | base ${r.base||'?'} | meta ${r.meta||'?'} | resp ${r.resp||'?'}`));
+ L.push('Funções: '+S.func.map(f=>f.nome+' ('+(f.setor||'?')+')').join('; '));
+ L.push('Cenários: '+cen().map(c=>`${c.n} receita ${c.r} despesa ${c.D}`).join('; '));L.push('Alertas automáticos: '+insights().map(i=>i.txt).join(' | '));return L.join('\n')}
+async function askAI(){if(!SAMPLE||aiBusy)return;const s=STEPS.find(x=>x.id===UI.step);aiBusy=true;renderAI();const out=$('#aiout');out.style.display='block';out.textContent='Pensando…';
+ const p=`Você é o Ben, consultor sênior de planejamento estratégico para organizações sociais brasileiras (BSC, governança, desenho organizacional). Fale como Ben, em primeira pessoa, em português do Brasil simples. Seja facilitador, não autoridade: aponte consequências, contradições e riscos; nunca decida pela organização. Não invente números nem fatos; se faltar informação, diga o que buscar. Use a missão e os valores da organização como lente: quando uma resposta se afastar de um valor, diga qual e por quê, com respeito. Sem markdown com # nem tabelas; parágrafos curtos e listas com "-".\n\nEtapa atual: ${s.nome} — ${s.sub}.\n\nDados:\n${resumo()}\n\nTarefa: em até 230 palavras, quatro partes curtas: "O que vejo", "Pontos de atenção", "Perguntas para vocês decidirem" (2 a 3) e "Minha recomendação".`;
+ try{const r=await SAMPLE(p,{cache:false,onText:({text})=>{const o=$('#aiout');if(o)o.textContent=text}});S.ia[s.id]={txt:r.text,em:new Date().toLocaleString('pt-BR')};save()}catch(e){toast(e&&e.code==='not_granted'?'Leitura com IA não autorizada.':e&&e.code==='rate_limited'?'Muitas solicitações. Tentem em instantes.':'Não foi possível consultar a IA agora.')}
+ aiBusy=false;renderAI()}
+
+// ====== EVENTOS ======
+function setPath(path,val){let [root,...rest]=path.split('.');let obj;if(root.includes('#')){const[k,id]=root.split('#');obj=S[k].find(x=>x.id===id);if(!obj)return}else obj=S[root];for(let i=0;i<rest.length-1;i++){obj=obj[rest[i]]=obj[rest[i]]||{}}obj[rest[rest.length-1]]=val}
+function modal(h){$('#modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div>${h}</div></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
+ if(d.go){e.preventDefault();if(d.gob!=null)UI.blk[d.go]=+d.gob;go(d.go);return}
+ if(d.blk!=null){UI.blk[UI.step]=+d.blk;saveUI();render();window.scrollTo({top:0});return}
+ if(d.q){clickOpt(d.q,d.v);return}
+ if(d.nota){const n=S.notas[d.nota]=S.notas[d.nota]||{};n[d.k]=n[d.k]===+d.v?undefined:+d.v;save();render();return}
+ if(d.ost){S.objSt[d.ost]=S.objSt[d.ost]===d.v?undefined:d.v;save();render();return}
+ if(d.odec){S.objDec[d.odec]=S.objDec[d.odec]===d.v?undefined:d.v;save();render();return}
+ if(d.usar){S.meta[d.usar]=S.rasc[d.usar][+d.i];save();render();toast('Texto escolhido. Editem à vontade.');return}
+ if(d.prio){if(S.prio.includes(d.prio))S.prio=S.prio.filter(x=>x!==d.prio);else{if(S.prio.length>=3){toast('Máximo de 3 prioridades.');return}S.prio.push(d.prio)}save();render();return}
+ if(d.bo){const a=S.bscObj[d.bo]=S.bscObj[d.bo]||[];const i=a.indexOf(d.v);if(i>=0)a.splice(i,1);else{if(a.length>=2){toast('Até 2 objetivos por perspectiva.');return}a.push(d.v)}save();render();return}
+ if(d.add){S[d.add].push({id:uid()});save();render();return}
+ if(d.del){S[d.del]=S[d.del].filter(x=>x.id!==d.id);save();render();return}
+ if(d.conf){S.conf[d.conf]=new Date().toLocaleDateString('pt-BR');save();toast('Etapa confirmada');const ix=STEPS.findIndex(x=>x.id===d.conf);go(STEPS[ix+1].id);return}
+ if(d.unconf){delete S.conf[d.unconf];save();render();return}
+ const a=d.act;if(!a)return;
+ if(a==='rasc')gerarRasc();
+ if(a==='askai')askAI();
+ if(a==='closeai')$('#ai').classList.remove('open');
+ if(a==='setpad'){['Projetos','Operação','Financeiro','Captação e comunicação','Gestão e pessoas'].forEach(n=>S.setores.push({id:uid(),nome:n,papel:''}));save();render()}
+ if(a==='funcsug'){S.lib.perfis.slice(0,5).forEach(p=>S.func.push({id:uid(),nome:p[0],perfil:p[0],setor:''}));save();render();toast('Funções sugeridas. Ajustem nomes e setores.')}
+ if(a==='prioadd'){const v=($('#prionova').value||'').trim();if(!v)return;if(!S.lib.objetivos.includes(v))S.lib.objetivos.push(v);if(S.prio.length<3)S.prio.push(v);save();render()}
+ if(a==='montabsc'){let n=0;PERSP.forEach(p=>(S.bscObj[p.id]||[]).forEach(o=>{if(S.bsc.some(r=>r.obj===o&&r.persp===p.id))return;const ind=indPara(p.id)[0];S.bsc.push({id:uid(),persp:p.id,obj:o,ind:ind?ind[1]:'',base:'',meta:'',resp:''});n++}));save();render();toast(n?n+' linha(s) criada(s). Ajustem indicador, base, meta e responsável.':'Nada novo para montar.')}
+ if(a==='copiar'){const txt=$('#doc').innerText;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Texto copiado.'),()=>toast('Não foi possível copiar. Selecionem o texto e copiem.'))}
+ if(a==='libreset'){S.lib=JSON.parse(JSON.stringify(LIB0));save();render();toast('Sugestões originais restauradas.')}
+ if(a==='novo')modal(`<h2>Começar em branco?</h2><p>As respostas salvas neste navegador serão apagadas. A Biblioteca de sugestões é mantida.</p><div class="row" style="justify-content:flex-end"><button class="btn g" data-act="mno">Cancelar</button><button class="btn d" data-act="novook">Começar em branco</button></div>`);
+ if(a==='demo')modal(`<h2>Recarregar o exemplo?</h2><p>As respostas deste navegador serão trocadas pela organização fictícia de exemplo.</p><div class="row" style="justify-content:flex-end"><button class="btn g" data-act="mno">Cancelar</button><button class="btn d" data-act="demook">Recarregar</button></div>`);
+ if(a==='mno')$('#modal').innerHTML='';
+ if(a==='novook'||a==='demook'){const lib=S.lib;S=a==='novook'?blank():fresh(DEMO());S.lib=lib;save();UI={step:a==='novook'?'cad':'painel',blk:{}};saveUI();$('#modal').innerHTML='';render();toast(a==='novook'?'Tudo pronto. Comecem pelo cadastro.':'Exemplo recarregado.')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').innerHTML='';if(e.key==='Enter'&&e.target.matches('.trail div[data-go]'))go(e.target.dataset.go)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.path){let v=t.value;if(t.type==='number')v=v===''?'':+v;setPath(t.dataset.path,v);save();clearTimeout(window._ri);window._ri=setTimeout(()=>{renderNav();renderAI()},500)}
+ if(t.dataset.lib){const f=LIBDEF.find(x=>x[0]===t.dataset.lib);S.lib[f[0]]=f[4](t.value);save()}});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.path)render()});
+$('#aitog').addEventListener('click',()=>$('#ai').classList.toggle('open'));
+render();
+try{const u=window.claude&&window.claude.use;if(u)window.claude.use('sample').then(s=>{SAMPLE=s;renderAI()},()=>{})}catch(e){}
+}
+
+</script>
+</body>
+</html>
