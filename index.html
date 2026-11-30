@@ -538,7 +538,7 @@ async function iniciarPlan(id){
   (rows.data||[]).forEach(r=>{try{localStorage.setItem(r.chave,r.valor);PLAN.ult[r.chave]=r.valor}catch(e){}});
   if(!fr)return;fr.srcdoc=html;
   fr.onload=()=>{const b=document.getElementById('planlevar');if(b)b.disabled=false;if(st())st().textContent='Tudo o que vocês responderem fica salvo e vai sozinho para o painel.';
-   try{const d=fr.contentDocument,css=d.createElement('style');css.textContent='.ai,.aitoggle,#aitog,#ai,.t-ia{display:none!important}';d.head.appendChild(css);if(PLAN_GO){fr.contentWindow.go(PLAN_GO);PLAN_GO=null}}catch(x){}
+   try{const d=fr.contentDocument,css=d.createElement('style');css.textContent='.t-ia{display:none!important}';d.head.appendChild(css);if(PLAN_GO){fr.contentWindow.go(PLAN_GO);PLAN_GO=null}}catch(x){}
    ajustarPlan();setTimeout(levarAuto,1500)};
   PLAN.timer=setInterval(()=>sincPlan(),4000);
  }catch(e){if(st())st().textContent='Não consegui abrir o planejamento. Recarregue a página e tente de novo.'}
