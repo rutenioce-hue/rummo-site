@@ -498,7 +498,8 @@ async function sincPlan(){
 }
 addEventListener('pagehide',()=>{sincPlan()});
 addEventListener('hashchange',()=>{if(PLAN&&PLAN.timer&&!/-planejamento$/.test(location.hash)){sincPlan();clearInterval(PLAN.timer);PLAN.timer=null}});
-function levarAuto(){try{const fr=document.getElementById('planf');if(!fr||!PLAN)return;const P=fr.contentWindow.rummoPack();if(!P||!(P.metas||[]).length)return;
+addEventListener('message',e=>{const fr=document.getElementById('planf');if(!fr||e.source!==fr.contentWindow)return;const d=e.data||{};if(d.tipo==='ipb2027:metas'&&d.pacote&&d.pacote.formato==='rummo.acompanhamento')levarAuto(d.pacote)});
+function levarAuto(pk){try{const fr=document.getElementById('planf');if(!fr||!PLAN)return;const P=pk||fr.contentWindow.rummoPack();if(!P||!(P.metas||[]).length)return;
  const sig=JSON.stringify([P.metas,P.acoes,P.rituais,P.prioridades,(P.orcamento||{}).mensal]);if(sig===PLAN.sig)return;PLAN.sig=sig;
  const D=mesclar(lerImp(PLAN.id)||vazio(PLAN.id),P);salvar(D,PLAN.id);const s=document.getElementById('planst');if(s)s.textContent=`Tudo o que vocês responderem fica salvo e vai sozinho para o painel. Agora: ${D.metas.length} metas e ${D.acoes.length} ações.`}catch(x){}}
 function mesclar(D,P){
