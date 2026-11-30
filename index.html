@@ -467,7 +467,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-step]');i
  if(fr&&fr.contentWindow&&fr.contentWindow.go&&/-planejamento$/.test(location.hash)){e.preventDefault();try{fr.contentWindow.go(st)}catch(x){}document.querySelectorAll('.side a[data-step]').forEach(x=>x.toggleAttribute('aria-current',x===a))}else{PLAN_GO=st}});
 function ajustarPlan(){const fr=document.getElementById('planf');if(!fr)return;fr.style.height=Math.max(420,innerHeight-fr.getBoundingClientRect().top)+"px"}
 addEventListener('resize',ajustarPlan);
-function abaPlan(id){return `<div class="planbar noprint"><div class="st" id="planst">Abrindo o planejamento...</div><span id="planmsg" class="st" role="status"></span><div class="tool" style="margin:0"><button class="btn s sm" id="planfs">Tela cheia</button><button class="btn p sm" id="planlevar" disabled>Levar metas e ações para o painel</button></div></div><iframe id="planf" title="Planejamento estratégico" allowfullscreen></iframe>`}
+function abaPlan(id){return `<div class="planbar noprint"><div class="st" id="planst">Abrindo o planejamento...</div><span id="planmsg" class="st" role="status"></span><div class="tool" style="margin:0"><button class="btn s sm" id="planfs">Tela cheia</button></div></div><iframe id="planf" title="Planejamento estratégico" allowfullscreen></iframe>`}
 document.addEventListener('click',e=>{if(e.target.id!=='planfs')return;const fr=document.getElementById('planf');if(fr&&fr.requestFullscreen)fr.requestFullscreen().catch(()=>{});else if(fr&&fr.webkitRequestFullscreen)fr.webkitRequestFullscreen()});
 async function iniciarPlan(id){
  const st=()=>document.getElementById('planst'),fr=document.getElementById('planf');
@@ -482,7 +482,7 @@ async function iniciarPlan(id){
   const rows=await SB.from('planejamento').select('chave,valor').eq('org_id',id);
   (rows.data||[]).forEach(r=>{try{localStorage.setItem(r.chave,r.valor);PLAN.ult[r.chave]=r.valor}catch(e){}});
   if(!fr)return;fr.srcdoc=html;
-  fr.onload=()=>{const b=document.getElementById('planlevar');if(b)b.disabled=false;if(st())st().textContent='Tudo o que vocês responderem fica salvo na RUMMO.';
+  fr.onload=()=>{const b=document.getElementById('planlevar');if(b)b.disabled=false;if(st())st().textContent='Tudo o que vocês responderem fica salvo e vai sozinho para o painel.';
    try{const d=fr.contentDocument,css=d.createElement('style');css.textContent='.ai,.aitoggle,#aitog,#ai,.t-ia{display:none!important}';d.head.appendChild(css);if(PLAN_GO){fr.contentWindow.go(PLAN_GO);PLAN_GO=null}}catch(x){}
    ajustarPlan();setTimeout(levarAuto,1500)};
   PLAN.timer=setInterval(()=>sincPlan(),4000);
@@ -500,7 +500,7 @@ addEventListener('pagehide',()=>{sincPlan()});
 addEventListener('hashchange',()=>{if(PLAN&&PLAN.timer&&!/-planejamento$/.test(location.hash)){sincPlan();clearInterval(PLAN.timer);PLAN.timer=null}});
 function levarAuto(){try{const fr=document.getElementById('planf');if(!fr||!PLAN)return;const P=fr.contentWindow.rummoPack();if(!P||!(P.metas||[]).length)return;
  const sig=JSON.stringify([P.metas,P.acoes,P.rituais,P.prioridades,(P.orcamento||{}).mensal]);if(sig===PLAN.sig)return;PLAN.sig=sig;
- const D=mesclar(lerImp(PLAN.id)||vazio(PLAN.id),P);salvar(D,PLAN.id);const s=document.getElementById('planst');if(s)s.textContent+=` Painel atualizado: ${D.metas.length} metas, ${D.acoes.length} ações.`}catch(x){}}
+ const D=mesclar(lerImp(PLAN.id)||vazio(PLAN.id),P);salvar(D,PLAN.id);const s=document.getElementById('planst');if(s)s.textContent=`Tudo o que vocês responderem fica salvo e vai sozinho para o painel. Agora: ${D.metas.length} metas e ${D.acoes.length} ações.`}catch(x){}}
 function mesclar(D,P){
  const byId=a=>Object.fromEntries((a||[]).map(x=>[x.id,x]));
  if(D.exemplo){D={formato:'rummo.acompanhamento',versao:1,org:D.org,ciclo:P.ciclo||D.ciclo,metas:[],acoes:[],rituais:[],orcamento:{total:0,mensal:Array(12).fill(0),realizado:Array(12).fill(null)}}}
