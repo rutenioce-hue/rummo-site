@@ -252,6 +252,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--acct);outline-offse
 .t26{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.t26 th{text-align:left;color:var(--cinza);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--linha)}.t26 td{padding:10px 8px;border-bottom:1px solid var(--linha);vertical-align:top}.t26 small{display:block;color:var(--cinza);font-size:12px;margin-top:2px}.scroll{overflow-x:auto}
 .cam{height:6px;border-radius:4px;background:var(--trilho);margin:6px 0 2px;max-width:160px;overflow:hidden}.cam i{display:block;height:100%;background:var(--dado);border-radius:4px}.c26 small{display:inline;margin-left:6px}.c26 .cam{display:none}
 .t26 small.s-ok,.c26 small.s-ok{color:light-dark(#0E7A4B,#5BD69A)}.t26 small.s-fo,.c26 small.s-fo{color:var(--fo)}
+.ent3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:10px}.ent3 h4{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}.ent3 h4 i{width:10px;height:10px;border-radius:50%;display:inline-block}.ent3 h4 span{color:var(--cinza);font-weight:600}.ent3 ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px}@media(max-width:760px){.ent3{grid-template-columns:minmax(0,1fr)}}
 .r26l{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}.sec27{font-size:22px;margin:30px 0 0}
 .planbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:18px 0 12px}
 .planbar .st{font-size:13px;color:var(--cinza)}
@@ -417,6 +418,7 @@ function bloco2026(D){const r=D.ref2026;if(!r)return '';const metas=D.metas||[],
  <div class="bl span2"><h3>Atendidos por mês em 2026</h3><p class="cap">${esc((r.impacto&&r.impacto.capac)||'')}</p>${graf}</div>
  <div class="bl span2"><div class="hd"><div><h3>Despesa de 2026 x orçamento de ${esc(ciclo)}</h3><p class="cap">Despesa paga em 2026: ${mil(r.caixa.desp)} (jan–nov)${t27?` · orçamento ${esc(ciclo)}: ${mil(t27)} no ano`:''}</p></div><div class="leg" style="margin:0"><span><i class="l26"></i>2026 realizado</span><span><i class="l27"></i>${esc(ciclo)} planejado</span></div></div>${comp}</div>
  ${linhas.length?`<div class="bl span2"><h3>Metas de ${esc(ciclo)} com a referência de 2026</h3><p class="cap">De onde partimos, onde estamos e onde queremos chegar. Cada check-in de ${esc(ciclo)} é comparado com o resultado de 2026.</p><div class="scroll"><table class="t26"><thead><tr><th>Meta</th><th>2026</th><th>${esc(ciclo)} até agora</th><th>Meta ${esc(ciclo)}</th><th>Situação</th></tr></thead><tbody>${linhas.map(([m,v])=>{const u=(m.checkins||[]).slice(-1)[0];return `<tr><td><b>${esc(m.indicador||m.titulo)}</b>${m.perspectiva?`<small>${esc(m.perspectiva)}</small>`:''}</td><td>${v?esc(v[0])+(v[1]?`<small>${esc(v[1])}</small>`:''):'—'}</td><td>${comp26(m,v).h}</td><td>${esc(m.meta||'—')}</td><td>${stp((u&&u.status)||m.status||'nao_iniciada')}</td></tr>`}).join('')}</tbody></table></div></div>`:''}
+ ${(p=>p&&(p.entregue||p.andamento||p.naoFeito)?`<div class="bl span2"><h3>O que foi prometido em 2026</h3><p class="cap">Separando o que foi entregue, o que está em andamento e o que não começou.</p><div class="ent3">${[['Entregue',p.entregue,'var(--dado)'],['Em andamento',p.andamento,'#E39B2D'],['Não iniciado',p.naoFeito,'var(--fo)']].map(([t,l,c])=>`<div><h4><i style="background:${c}"></i>${t} <span>${(l||[]).length}</span></h4><ul>${(l||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></div>`:'')(r.planejado)}
  ${(r.riscos||[]).length?`<div class="bl span2"><h3>O que 2026 ensinou: riscos para ${esc(ciclo)}</h3><ul class="r26l">${r.riscos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`}
 function painelImp(id,o,D){
  const hoje=new Date().toISOString().slice(0,10);
@@ -519,7 +521,7 @@ async function planoHtml(id){if(PLAN_HTML)return PLAN_HTML;
  PLAN_HTML=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return PLAN_HTML}
 function extrairLit(html,nome){const k='const '+nome+'=';let i=html.indexOf(k);if(i<0)return null;i+=k.length;const ab=html[i],fe=ab==='{'?'}':']';let d=0;
  for(let j=i;j<html.length;j++){const c=html[j];if(c===ab)d++;else if(c===fe){d--;if(!d){try{return new Function('return '+html.slice(i,j+1))()}catch(e){return null}}}}return null}
-const REF26_V=1;
+const REF26_V=2;
 async function garantir2026(id){if(id!=='pensando-bem'||!SB||!SESS||garantir2026.on)return;const D0=lerImp(id);if(!D0||(D0.ref2026&&D0.ref2026.v===REF26_V))return;garantir2026.on=1;
  try{const html=await planoHtml(id),R=extrairLit(html,'R26'),I=extrairLit(html,'INDICADORES')||[];if(!R)return;
   const porNome={};I.forEach(x=>{if(R.ind&&R.ind[x.id])porNome[x.nome]=R.ind[x.id]});
