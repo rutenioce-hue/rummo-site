@@ -257,6 +257,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--acct);outline-offse
 .ctb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;padding:16px 20px}.ctb h4{margin:0 0 6px;font-size:14px}@media(max-width:760px){.ctb{grid-template-columns:minmax(0,1fr)}}
 .mesg{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:120px;align-items:end}.mesg div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.mesg span{display:block;width:100%;background:var(--dado);border-radius:4px 4px 0 0}.mesg small{font-size:10.5px;color:var(--cinza);margin-top:3px}
 .mesg.mini{height:34px;min-width:150px;gap:2px}.dz td{vertical-align:middle}
+.tdrf{width:100%;min-height:400px;border:0;display:block;background:#fff;border-top:1px solid var(--linha)}
 .r26l{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}.sec27{font-size:22px;margin:30px 0 0}
 .segs{display:inline-flex;background:var(--trilho);border-radius:12px;padding:4px;gap:2px}.seg{border:0;background:none;padding:8px 16px;border-radius:9px;font-weight:700;color:var(--cinza);cursor:pointer;font:inherit;font-weight:700}.seg.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(20,8,35,.12)}
 .okrtop{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}@media(max-width:760px){.okrtop{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -585,6 +586,9 @@ function packDesemp(w){try{if(!w||typeof w.pessScore!=='function')return null;co
  return pess.filter(p=>p.nome).map(p=>{const sc=w.pessScore(p)||{},f=sc.f;let em=null;try{em=f?MESES.map((_,i)=>w.ctAcMes(f,i)):null}catch(e){}
   const prop=f?(f.e27==='altera'?'Muda em 2027'+(f.e27alt?': '+f.e27alt:''):f.e27==='sai'?'Sai em 2027':f.e27==='fica'?'Fica em 2027':(f.dec||'')):'';
   return {id:p.id,nome:p.nome,cargo:f?(f.nome27||f.nome||''):(p.func27||''),setor:f?(f.setor27||f.setor||''):'',ind:sc.ind??null,ent:sc.ent??null,com:sc.com??null,leit:sc.leit||'Sem avaliação',entregasMes:em,prop}})}catch(e){return null}}
+function packTdr(w){try{if(!w||typeof w.docTdr!=='function')return null;const fs=w.eval("(S.func||[]).filter(f=>f.nome&&!f.unifEm&&(typeof est27!=='function'||est27(f).st!=='sai'))");
+ const img=[],enx=h=>String(h).replace(/data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]{200,}/g,u=>{let i=img.indexOf(u);if(i<0){img.push(u);i=img.length-1}return '%%IMG'+i+'%%'});
+ return {img,todos:enx(w.docTdr()),cargos:fs.map(f=>({id:f.id,nome:f.nome27||f.nome,setor:f.setor27||f.setor||'',ocup:f.ocup||'',body:enx(w.docTdr(f.id))}))}}catch(e){return null}}
 function packContratos(w){try{if(!w||typeof w.ctFuncs!=='function')return null;return w.ctFuncs().map(f=>{const c=w.ctCfg(f),P=w.ctPesos(f),H=w.ctHoras(f),r=w.ctRisco(f);
  return {id:f.id,funcao:f.nome27||f.nome,pessoa:f.ocup||'',setor:f.setor27||f.setor||'',modelo:c.mod||'',valorMes:w.ctValMes(f),meses:c.meses||12,entregas:P.map((x,i)=>({d:x.d,q:x.q||'',peso:x.p,horas:H[i]||0})),entregasMes:MESES.map((_,i)=>w.ctAcMes(f,i)),risco:r?{nivel:r.nivel,why:r.why||[]}:null}})}catch(e){return null}}
 // atualiza o painel a partir do planejamento salvo, mesmo sem abrir a aba de planejamento
@@ -594,10 +598,10 @@ async function sincPlanoFundo(id){if(id!=='pensando-bem'||!SB||!SESS||sincPlanoF
   const html=await planoHtml(id);rows.forEach(r=>{try{localStorage.setItem(r.chave,r.valor)}catch(e){}});
   const fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:fixed;left:-9999px;top:0;width:1200px;height:800px;opacity:0;pointer-events:none';
   await new Promise(ok=>{fr.onload=ok;fr.srcdoc=html;document.body.appendChild(fr)});await new Promise(ok=>setTimeout(ok,1500));
-  const P=fr.contentWindow.rummoPack();const ct=packContratos(fr.contentWindow);if(ct)P.contratos=ct;const dz=packDesemp(fr.contentWindow);if(dz)P.desempenho=dz;fr.remove();
+  const P=fr.contentWindow.rummoPack();const ct=packContratos(fr.contentWindow);if(ct)P.contratos=ct;const dz=packDesemp(fr.contentWindow);if(dz)P.desempenho=dz;const td=packTdr(fr.contentWindow);if(td)P.tdr=td;fr.remove();
   if(!P||!(P.metas||[]).length)return;const D=mesclar(lerImp(id)||vazio(id),P);D.planoEm=ult;salvar(D,id);if(CUR===id&&!/-planejamento$/.test(location.hash))rota()}catch(e){}finally{sincPlanoFundo.on=0}}
-function levarAuto(pk){try{const fr=document.getElementById('planf');if(!fr||!PLAN)return;const P=pk||fr.contentWindow.rummoPack();if(!P||!(P.metas||[]).length)return;const ct=packContratos(fr.contentWindow);if(ct)P.contratos=ct;const dz=packDesemp(fr.contentWindow);if(dz)P.desempenho=dz;
- const sig=JSON.stringify([P.metas,P.acoes,P.rituais,P.prioridades,(P.orcamento||{}).mensal,P.okr,P.diretorio,P.contratos,P.desempenho]);if(sig===PLAN.sig)return;PLAN.sig=sig;
+function levarAuto(pk){try{const fr=document.getElementById('planf');if(!fr||!PLAN)return;const P=pk||fr.contentWindow.rummoPack();if(!P||!(P.metas||[]).length)return;const ct=packContratos(fr.contentWindow);if(ct)P.contratos=ct;const dz=packDesemp(fr.contentWindow);if(dz)P.desempenho=dz;const td=packTdr(fr.contentWindow);if(td)P.tdr=td;
+ const sig=JSON.stringify([P.metas,P.acoes,P.rituais,P.prioridades,(P.orcamento||{}).mensal,P.okr,P.diretorio,P.contratos,P.desempenho,P.tdr&&P.tdr.todos]);if(sig===PLAN.sig)return;PLAN.sig=sig;
  const D=mesclar(lerImp(PLAN.id)||vazio(PLAN.id),P);salvar(D,PLAN.id);const s=document.getElementById('planst');if(s)s.textContent=`Tudo o que vocês responderem fica salvo e vai sozinho para o painel. Agora: ${D.metas.length} metas e ${D.acoes.length} ações.`}catch(x){}}
 function mesclar(D,P){
  const byId=a=>Object.fromEntries((a||[]).map(x=>[x.id,x]));
@@ -606,7 +610,7 @@ function mesclar(D,P){
  D.metas=(P.metas||[]).map(m=>{const o=om[m.id];return o?Object.assign({},m,{checkins:o.checkins||[],status:o.status||m.status}):Object.assign({checkins:[]},m)}).concat((D.metas||[]).filter(o=>!pm[o.id]&&(o.checkins||[]).length));
  D.acoes=(P.acoes||[]).map(a=>{const o=oa[a.id];return o?Object.assign({},a,{status:o.status||a.status}):a});
  D.rituais=(P.rituais||[]).map(r=>{const o=orr[r.id];return o?Object.assign({},r,{registros:o.registros||[],proximaData:o.proximaData||r.proximaData}):Object.assign({registros:[]},r)});
- if(P.okr)D.okr=P.okr;if(P.contratos)D.contratos=P.contratos;if(P.desempenho)D.desempenho=P.desempenho;D.planoEm=new Date().toISOString();if(P.diretorio)D.diretorio=P.diretorio;if(P.prioridades&&P.prioridades.length)D.prioridades=P.prioridades;if(P.radar)D.radar=P.radar;if(P.ciclo)D.ciclo=P.ciclo;
+ if(P.okr)D.okr=P.okr;if(P.contratos)D.contratos=P.contratos;if(P.desempenho)D.desempenho=P.desempenho;if(P.tdr)D.tdr=P.tdr;D.planoEm=new Date().toISOString();if(P.diretorio)D.diretorio=P.diretorio;if(P.prioridades&&P.prioridades.length)D.prioridades=P.prioridades;if(P.radar)D.radar=P.radar;if(P.ciclo)D.ciclo=P.ciclo;
  const po=P.orcamento||{};if(Array.isArray(po.mensal)&&po.mensal.some(v=>v>0)){D.orcamento=D.orcamento||{};D.orcamento.mensal=po.mensal;D.orcamento.total=po.total||po.mensal.reduce((a,b)=>a+(b||0),0);if(po.receitaPrevista)D.orcamento.receitaPrevista=po.receitaPrevista;if(!Array.isArray(D.orcamento.realizado))D.orcamento.realizado=Array(12).fill(null)}
  D.origem='Planejamento estratégico na RUMMO';D.geradoEm=new Date().toISOString();delete D.exemplo;return D}
 document.addEventListener('click',e=>{if(e.target.id!=='planlevar')return;const msg=document.getElementById('planmsg'),fr=document.getElementById('planf');
@@ -662,9 +666,18 @@ function abaTime(id,D){const dir=(D&&D.diretorio)||{},anos=Object.keys(dir).filt
 document.addEventListener('input',e=>{if(e.target.id!=='dirq')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.organo .pn[data-busca]').forEach(p=>{const ok=!q||p.dataset.busca.includes(q);p.classList.toggle('apaga',!ok);p.classList.toggle('acha',!!q&&ok)});if(q)document.querySelectorAll('.organo details.pt').forEach(d=>d.open=true)});
 
 // ===== Contratos =====
-function abaGG(id,D){const t=localStorage.getItem('rummo_gg')==='desemp'?'desemp':'contr';
- const segs=`<div class="tool" style="margin:18px 0 0"><div class="segs"><button class="seg${t==='contr'?' on':''}" data-gg="contr">Contratos</button><button class="seg${t==='desemp'?' on':''}" data-gg="desemp">Desempenho</button></div></div>`;
- return segs+(t==='desemp'?abaDesemp(id,D):abaContr(id,D))}
+function abaGG(id,D){const t=['desemp','tdr'].includes(localStorage.getItem('rummo_gg'))?localStorage.getItem('rummo_gg'):'contr';
+ const segs=`<div class="tool" style="margin:18px 0 0"><div class="segs"><button class="seg${t==='contr'?' on':''}" data-gg="contr">Contratos</button><button class="seg${t==='desemp'?' on':''}" data-gg="desemp">Desempenho</button><button class="seg${t==='tdr'?' on':''}" data-gg="tdr">TDRs 2027</button></div></div>`;
+ return segs+(t==='desemp'?abaDesemp(id,D):t==='tdr'?abaTdr(id,D):abaContr(id,D))}
+function abaTdr(id,D){const T=D&&D.tdr;if(!T||!(T.cargos||[]).length)return `<div class="bl" style="margin-top:16px"><h3>TDRs 2027</h3><p class="cap">Os termos de referência aparecem quando o planejamento tiver as funções de 2027 com entregas e competências (Etapa 3).</p><a class="btn p sm" href="#${id}-planejamento" data-step="e3">Abrir a Etapa 3</a></div>`;
+ return `<div class="tool" style="margin:14px 0 0"><p class="cap" style="margin:0">${T.cargos.length} cargo${T.cargos.length>1?"s":""} de 2027. Os TDRs são gerados do planejamento e se atualizam sozinhos.</p><span class="sp"></span><button class="btn p sm" data-tdrp="todos">Imprimir todos</button></div>
+ <div class="okrs">${T.cargos.map(c=>`<details class="okr" data-tdrv="${esc(c.id)}"><summary><div class="oh"><span class="av">${esc(ini2(c.nome))}</span><div><b class="ot">${esc(c.nome)}</b><small>${esc(c.ocup||'Sem ocupante')}${c.setor?' · '+esc(c.setor):''}</small></div></div><div class="op" style="text-align:right"><button class="btn s sm" data-tdrp="${esc(c.id)}">Imprimir este TDR</button></div></summary><iframe class="tdrf" title="TDR ${esc(c.nome)}"></iframe></details>`).join('')}</div>`}
+async function tdrDoc(body,titulo){const I=((lerImp(CUR)||{}).tdr||{}).img||[];body=String(body).replace(/%%IMG(\d+)%%/g,(_,i)=>I[+i]||'');let css='';try{const h=await planoHtml(CUR);css=[...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n')}catch(e){}
+ return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(titulo)}</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${css}body{background:#fff;color:#1f1230;margin:0;padding:16px}.doc{border:0;max-width:900px;margin:0 auto}@media print{.pb{break-before:page}body{padding:0}}</style></head><body><div class="doc">${body}</div></body></html>`}
+document.addEventListener('toggle',async e=>{const d=e.target;if(!(d.matches&&d.matches('details[data-tdrv]'))||!d.open)return;const f=d.querySelector('iframe.tdrf');if(f.dataset.ok)return;f.dataset.ok=1;const D=lerImp(CUR),c=((D&&D.tdr&&D.tdr.cargos)||[]).find(x=>x.id===d.dataset.tdrv);if(!c)return;f.srcdoc=await tdrDoc(c.body,'TDR 2027 · '+c.nome);f.onload=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+20)+'px'}catch(x){}}},true);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdrp]');if(!b)return;e.preventDefault();e.stopPropagation();const D=lerImp(CUR),T=D&&D.tdr;if(!T)return;
+ const c=b.dataset.tdrp==='todos'?null:(T.cargos||[]).find(x=>x.id===b.dataset.tdrp);const w=window.open('','_blank');if(!w){alertaErro();return}
+ w.document.write('<p style="font-family:sans-serif;padding:20px">Preparando o TDR…</p>');const html=await tdrDoc(c?c.body:T.todos,c?'TDR 2027 · '+c.nome:'TDRs individuais 2027');w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(x){}},900)},true);
 function abaDesemp(id,D){const L=(D&&D.desempenho)||[];const mes=new Date().getFullYear()>=2027?new Date().getMonth():0;
  if(!L.length)return `<div class="bl" style="margin-top:16px"><h3>Desempenho da equipe</h3><p class="cap">O desempenho aparece quando o planejamento tiver as pessoas e a avaliação de cada uma (Etapa 3, Pessoas). Depois, as entregas aprovadas de cada mês entram sozinhas.</p><a class="btn p sm" href="#${id}-planejamento" data-step="contr">Abrir Gente e Gestão no planejamento</a></div>`;
  const cor=v=>v==null?'var(--vazio)':v>=60?'var(--dado)':v>=40?'#E39B2D':'var(--fo)';
