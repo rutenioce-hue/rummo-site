@@ -77,6 +77,14 @@ button,.btn{font-family:inherit}
 .ac{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linha);font-size:15px}
 .ac:first-of-type{border-top:0}.ac div{flex:1}.ac small{display:block;color:var(--cinza);font-size:13px}
 .ac .d{white-space:nowrap;font-weight:700;font-size:13px}
+.calbl{margin-top:16px}.calpx{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 14px;border-radius:12px;background:var(--trilho);margin:10px 0}.calpx span{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza)}.calpx b{color:var(--ink)}.calpx small{color:var(--cinza)}
+.calpx.cal-atras{background:#FBE3E1}.calpx.cal-perto{background:#FFF2D6}
+.calr{display:grid;grid-template-columns:minmax(0,1fr) auto 110px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--trilho)}.calr em{font-style:normal;font-size:.82rem;color:var(--cinza)}.calr a{font-size:.82rem;color:#381A56;font-weight:700}
+.calck{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.calck input{margin-top:3px;accent-color:#381A56}.calck small{display:block;color:var(--cinza);font-size:.78rem}
+.cald{font:inherit;font-size:.85rem;padding:4px 6px;border:1px solid var(--trilho);border-radius:8px;background:transparent;color:inherit}
+.cal-atras .calck span,.cal-atras em{color:var(--fo);font-weight:700}.cal-perto em{color:#B87400;font-weight:700}.cal-ok .calck span{text-decoration:line-through;color:var(--cinza)}
+.calls{margin-bottom:6px}.calall summary{cursor:pointer;font-weight:700;padding:8px 0;color:#381A56}
+@media(max-width:620px){.calr{grid-template-columns:1fr auto}.calr em,.calr a{grid-column:auto}}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
 .kpi{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:16px}
 .kpi b{display:block;font:800 clamp(26px,3vw,34px)/1 Montserrat,system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:6px}.kpi span{font-size:13px;color:var(--cinza)}
@@ -447,6 +455,30 @@ function bloco2026(D){const r=D.ref2026;if(!r)return '';const metas=D.metas||[],
  ${linhas.length?`<div class="bl span2"><h3>Metas de ${esc(ciclo)} com a referência de 2026</h3><p class="cap">De onde partimos, onde estamos e onde queremos chegar. Cada check-in de ${esc(ciclo)} é comparado com o resultado de 2026.</p><div class="scroll"><table class="t26"><thead><tr><th>Meta</th><th>2026</th><th>${esc(ciclo)} até agora</th><th>Meta ${esc(ciclo)}</th><th>Situação</th></tr></thead><tbody>${linhas.map(([m,v])=>{const u=(m.checkins||[]).slice(-1)[0];return `<tr><td><b>${esc(m.indicador||m.titulo)}</b>${m.perspectiva?`<small>${esc(m.perspectiva)}</small>`:''}</td><td>${v?esc(v[0])+(v[1]?`<small>${esc(v[1])}</small>`:''):'—'}</td><td>${comp26(m,v).h}</td><td>${esc(m.meta||'—')}</td><td>${stp((u&&u.status)||m.status||'nao_iniciada')}</td></tr>`}).join('')}</tbody></table></div></div>`:''}
  ${(p=>p&&(p.entregue||p.andamento||p.naoFeito)?`<div class="bl span2"><h3>O que foi prometido em 2026</h3><p class="cap">Separando o que foi entregue, o que está em andamento e o que não começou.</p><div class="ent3">${[['Entregue',p.entregue,'var(--dado)'],['Em andamento',p.andamento,'#E39B2D'],['Não iniciado',p.naoFeito,'var(--fo)']].map(([t,l,c])=>`<div><h4><i style="background:${c}"></i>${t} <span>${(l||[]).length}</span></h4><ul>${(l||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></div>`:'')(r.planejado)}
  ${(r.riscos||[]).length?`<div class="bl span2"><h3>O que 2026 ensinou: riscos para ${esc(ciclo)}</h3><ul class="r26l">${r.riscos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`}
+const CAL_LK={contr:'contratos',docs:'docs'};
+function calSt(c,hoje){if(c.feito||c.auto)return {st:'ok',dias:0};const dias=Math.round((new Date(c.data)-new Date(hoje))/864e5);return {st:dias<0?'atras':dias<=7?'perto':'ok2',dias}}
+function calCard(D,id){const L=Array.isArray(D.cal)?D.cal:[];if(!L.length)return '';const hoje=new Date().toISOString().slice(0,10);
+ const it=L.map(c=>Object.assign({},c,calSt(c,hoje))).sort((a,b)=>a.data<b.data?-1:1);
+ const at=it.filter(c=>c.st==='atras'),pt=it.filter(c=>c.st==='perto'),px=it.find(c=>c.st!=='ok'),fe=it.filter(c=>c.st==='ok').length;
+ const quando=c=>c.st==='ok'?'feito':c.dias<0?`atrasado ${-c.dias} dia${c.dias===-1?'':'s'}`:c.dias===0?'hoje':c.dias===1?'amanhã':`em ${c.dias} dias`;
+ const lk=c=>CAL_LK[c.go]?`<a href="#${id}-${CAL_LK[c.go]}">abrir</a>`:`<a href="#${id}-planejamento" data-step="${esc(c.go)}">abrir</a>`;
+ const linha=c=>`<div class="calr cal-${c.st}"><label class="calck"><input type="checkbox" data-calck="${esc(c.id)}" ${c.feito||c.auto?'checked':''} ${c.auto?'disabled title="Concluído automaticamente pelo planejamento"':''}><span>${esc(c.t)}${c.auto&&c.txt?`<small>${esc(c.txt)}</small>`:''}</span></label><input type="date" class="cald" data-cald="${esc(c.id)}" value="${esc(c.data)}" aria-label="Data de ${esc(c.t)}"><em>${quando(c)}</em>${lk(c)}</div>`;
+ const resumo=[at.length?`<b class="s-fo">${at.length} atrasado${at.length>1?'s':''}</b>`:'',pt.length?`<b style="color:#B87400">${pt.length} nesta semana</b>`:'',`${fe} de ${it.length} feitos`].filter(Boolean).join(' · ');
+ return `<div class="bl calbl"><div class="hd"><div><h3>Calendário de fechamento</h3><p class="cap">${resumo}</p></div></div>
+ ${px?`<div class="calpx cal-${px.st}"><span>Próximo marco</span><b>${esc(px.t)}</b><small>${dbr(px.data)} · ${quando(px)}</small></div>`:`<div class="calpx cal-ok"><b>Todos os marcos foram concluídos.</b></div>`}
+ ${at.length||pt.length?`<div class="calls">${at.concat(pt).map(linha).join('')}</div>`:''}
+ <details class="calall"${localStorage.getItem('rummo_calall')?' open':''}><summary>Todos os marcos (${it.length})</summary>${it.map(linha).join('')}</details></div>`}
+async function calGravar(id,cid,patch){if(!SB||!SESS)return false;const K='ipb2027_plano';
+ const q=await SB.from('planejamento').select('valor').eq('org_id',id).eq('chave',K).maybeSingle();if(q.error||!q.data)return false;
+ let S0;try{S0=JSON.parse(q.data.valor)}catch(e){return false}S0.cal=S0.cal||{};const D=lerImp(id),c0=(D&&(D.cal||[]).find(c=>c.id===cid))||{};
+ S0.cal[cid]=Object.assign({data:c0.data,feito:!!c0.feito},S0.cal[cid]||{},patch);S0.upd=Date.now();const v=JSON.stringify(S0),em=new Date().toISOString();
+ const r=await SB.from('planejamento').upsert([{org_id:id,chave:K,valor:v,atualizado_em:em,atualizado_por:SESS.user.id}]);if(r.error)return false;
+ try{localStorage.setItem(K,v);if(PLAN&&PLAN.ult)PLAN.ult[K]=v}catch(e){}const D2=lerImp(id);if(D2){D2.planoEm=em;salvar(D2,id)}return true}
+document.addEventListener('change',async e=>{const t=e.target;const cid=t.dataset&&(t.dataset.calck||t.dataset.cald);if(!cid||!CUR)return;const id=CUR,D=lerImp(id);if(!D||!Array.isArray(D.cal))return;
+ const c=D.cal.find(x=>x.id===cid);if(!c)return;const patch=t.dataset.calck?{feito:t.checked}:{data:t.value};if(patch.data==='')return;Object.assign(c,patch);salvar(D,id);rota();
+ const ok=await calGravar(id,cid,patch);if(!ok)alertaCal()});
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('calall')){if(e.target.open)localStorage.setItem('rummo_calall','1');else localStorage.removeItem('rummo_calall')}},true);
+function alertaCal(){const b=document.querySelector('.calbl .cap');if(b)b.insertAdjacentHTML('beforeend',' · <b class="s-fo">não consegui salvar no planejamento, tente de novo</b>')}
 function painelImp(id,o,D){
  const hoje=new Date().toISOString().slice(0,10);
  const metas=Array.isArray(D.metas)?D.metas:[],acoes=Array.isArray(D.acoes)?D.acoes:[],rit=Array.isArray(D.rituais)?D.rituais:[],pri=Array.isArray(D.prioridades)?D.prioridades:[];
@@ -491,6 +523,7 @@ function painelImp(id,o,D){
   <div class="kpi"><b>${feitas}<small>/${acoes.length}</small></b><span>ações concluídas${atras.length?` · <em class="s-fo">${atras.length} atrasada${atras.length>1?'s':''}</em>`:''}</span><div class="bar"><i style="width:${acoes.length?feitas/acoes.length*100:0}%;background:#7FA800"></i></div></div>
   <div class="kpi"><b>${prox?dbr(prox.proximaData).slice(0,5):'—'}</b><span>${prox?'próximo: '+esc(prox.nome):'próximo ritual'}</span></div>
  </div>
+ ${calCard(D,id)}
  ${metas27(D,id)}
  <div class="graf">
   <div class="bl span2"><div class="hd"><div><h3>Evolução das metas</h3><p class="cap">% de metas no rumo a cada mês e quantas tiveram check-in</p></div><div class="leg" style="margin:0"><span><i style="background:var(--dado)"></i>% no rumo</span><span><i style="background:var(--trilho)"></i>check-ins no mês</span></div></div>${per.length?evol:`<p class="vz">A linha aparece depois do primeiro check-in. <a href="#${id}-metas">Fazer check-in</a></p>`}</div>
@@ -589,6 +622,7 @@ function packDesemp(w){try{if(!w||typeof w.pessScore!=='function')return null;co
   const prop=f?(f.e27==='altera'?'Muda em 2027'+(f.e27alt?': '+f.e27alt:''):f.e27==='sai'?'Sai em 2027':f.e27==='fica'?'Fica em 2027':(f.dec||'')):'';
   return {id:p.id,nome:p.nome,cargo:f?(f.nome27||f.nome||''):(p.func27||''),setor:f?((w.st27?w.st27(f):(f.setor27||f.setor))||''):'',ind:sc.ind??null,ent:sc.ent??null,com:sc.com??null,leit:sc.leit||'Sem avaliação',entregasMes:em,prop}})}catch(e){return null}}
 const DOCS_R=[['rel','Relatório de Diagnóstico','Estratégia','docRel'],['cad','Caderno de Planejamento 2027','Estratégia','docCad'],['res','Resumo Executivo','Estratégia','docRes'],['toc','Teoria da Mudança e Beco','Estratégia','docToc'],['tdr','TDRs individuais 2027','Gente e Gestão','docTdr'],['ct','Contratos 2027','Gente e Gestão','docContr'],['raio','Raio-X do Time 2027','Gente e Gestão','docRaio'],['lid','Liderança 2027','Gente e Gestão','docLid'],['rot','Rotina dos sócios','Gente e Gestão','rsDocV'],['orc','Orçamento 2027','Finanças','docOrc'],['acomp','Metas e acompanhamento','Acompanhamento','docAcomp']];
+function packCal(w){try{if(!w||typeof w.calItens!=='function')return null;return w.calItens().map(i=>({id:i.id,t:i.t,go:i.go,data:i.c.data,feito:!!i.c.feito,auto:!!(i.a&&i.a.ok),txt:(i.a&&i.a.txt)||''}))}catch(e){return null}}
 function packDocs(w){try{if(!w)return null;const img=[],enx=h=>String(h).replace(/data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]{200,}/g,u=>{let i=img.indexOf(u);if(i<0){img.push(u);i=img.length-1}return '%%IMG'+i+'%%'});
  const L=DOCS_R.filter(d=>d[0]!=='tdr'&&typeof w[d[3]]==='function').map(([id,titulo,area,fn])=>{let body='';try{body=enx(w[fn]())}catch(e){}return {id,titulo,area,body}}).filter(d=>d.body);
  return L.length?{img,lista:L,em:new Date().toISOString()}:null}catch(e){return null}}
@@ -604,10 +638,10 @@ async function sincPlanoFundo(id){if(id!=='pensando-bem'||!SB||!SESS||sincPlanoF
   const html=await planoHtml(id);rows.forEach(r=>{try{localStorage.setItem(r.chave,r.valor)}catch(e){}});
   const fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:fixed;left:-9999px;top:0;width:1200px;height:800px;opacity:0;pointer-events:none';
   await new Promise(ok=>{fr.onload=ok;fr.srcdoc=html;document.body.appendChild(fr)});await new Promise(ok=>setTimeout(ok,1500));
-  const P=fr.contentWindow.rummoPack();const ct=packContratos(fr.contentWindow);if(ct)P.contratos=ct;const dz=packDesemp(fr.contentWindow);if(dz)P.desempenho=dz;const td=packTdr(fr.contentWindow);if(td)P.tdr=td;const dc=packDocs(fr.contentWindow);if(dc)P.docs=dc;fr.remove();
+  const P=fr.contentWindow.rummoPack();const ct=packContratos(fr.contentWindow);if(ct)P.contratos=ct;const dz=packDesemp(fr.contentWindow);if(dz)P.desempenho=dz;const td=packTdr(fr.contentWindow);if(td)P.tdr=td;const dc=packDocs(fr.contentWindow);if(dc)P.docs=dc;const cl=packCal(fr.contentWindow);if(cl)P.cal=cl;fr.remove();
   if(!P||!(P.metas||[]).length)return;const D=mesclar(lerImp(id)||vazio(id),P);D.planoEm=ult;salvar(D,id);if(CUR===id&&!/-planejamento$/.test(location.hash))rota()}catch(e){}finally{sincPlanoFundo.on=0}}
-function levarAuto(pk){try{const fr=document.getElementById('planf');if(!fr||!PLAN)return;const P=pk||fr.contentWindow.rummoPack();if(!P||!(P.metas||[]).length)return;const ct=packContratos(fr.contentWindow);if(ct)P.contratos=ct;const dz=packDesemp(fr.contentWindow);if(dz)P.desempenho=dz;const td=packTdr(fr.contentWindow);if(td)P.tdr=td;const dc=packDocs(fr.contentWindow);if(dc)P.docs=dc;
- const sig=JSON.stringify([P.metas,P.acoes,P.rituais,P.prioridades,(P.orcamento||{}).mensal,P.okr,P.diretorio,P.contratos,P.desempenho,P.tdr&&P.tdr.todos,P.docs&&P.docs.lista.map(d=>d.body)]);if(sig===PLAN.sig)return;PLAN.sig=sig;
+function levarAuto(pk){try{const fr=document.getElementById('planf');if(!fr||!PLAN)return;const P=pk||fr.contentWindow.rummoPack();if(!P||!(P.metas||[]).length){const cl=packCal(fr.contentWindow),D=lerImp(PLAN.id);if(cl&&D&&JSON.stringify(cl)!==JSON.stringify(D.cal)){D.cal=cl;salvar(D,PLAN.id)}return}const ct=packContratos(fr.contentWindow);if(ct)P.contratos=ct;const dz=packDesemp(fr.contentWindow);if(dz)P.desempenho=dz;const td=packTdr(fr.contentWindow);if(td)P.tdr=td;const dc=packDocs(fr.contentWindow);if(dc)P.docs=dc;const cl=packCal(fr.contentWindow);if(cl)P.cal=cl;
+ const sig=JSON.stringify([P.metas,P.acoes,P.rituais,P.prioridades,(P.orcamento||{}).mensal,P.okr,P.diretorio,P.contratos,P.desempenho,P.tdr&&P.tdr.todos,P.docs&&P.docs.lista.map(d=>d.body),P.cal]);if(sig===PLAN.sig)return;PLAN.sig=sig;
  const D=mesclar(lerImp(PLAN.id)||vazio(PLAN.id),P);salvar(D,PLAN.id);const s=document.getElementById('planst');if(s)s.textContent=`Tudo o que vocês responderem fica salvo e vai sozinho para o painel. Agora: ${D.metas.length} metas e ${D.acoes.length} ações.`}catch(x){}}
 function mesclar(D,P){
  const byId=a=>Object.fromEntries((a||[]).map(x=>[x.id,x]));
@@ -616,7 +650,7 @@ function mesclar(D,P){
  D.metas=(P.metas||[]).map(m=>{const o=om[m.id];return o?Object.assign({},m,{checkins:o.checkins||[],status:o.status||m.status}):Object.assign({checkins:[]},m)}).concat((D.metas||[]).filter(o=>!pm[o.id]&&(o.checkins||[]).length));
  D.acoes=(P.acoes||[]).map(a=>{const o=oa[a.id];return o?Object.assign({},a,{status:o.status||a.status}):a});
  D.rituais=(P.rituais||[]).map(r=>{const o=orr[r.id];return o?Object.assign({},r,{registros:o.registros||[],proximaData:o.proximaData||r.proximaData}):Object.assign({registros:[]},r)});
- if(P.okr)D.okr=P.okr;if(P.contratos)D.contratos=P.contratos;if(P.desempenho)D.desempenho=P.desempenho;if(P.tdr)D.tdr=P.tdr;if(P.docs)D.docs=P.docs;D.planoEm=new Date().toISOString();if(P.diretorio)D.diretorio=P.diretorio;if(P.prioridades&&P.prioridades.length)D.prioridades=P.prioridades;if(P.radar)D.radar=P.radar;if(P.ciclo)D.ciclo=P.ciclo;
+ if(P.okr)D.okr=P.okr;if(P.contratos)D.contratos=P.contratos;if(P.desempenho)D.desempenho=P.desempenho;if(P.tdr)D.tdr=P.tdr;if(P.docs)D.docs=P.docs;if(P.cal)D.cal=P.cal;D.planoEm=new Date().toISOString();if(P.diretorio)D.diretorio=P.diretorio;if(P.prioridades&&P.prioridades.length)D.prioridades=P.prioridades;if(P.radar)D.radar=P.radar;if(P.ciclo)D.ciclo=P.ciclo;
  const po=P.orcamento||{};if(Array.isArray(po.mensal)&&po.mensal.some(v=>v>0)){D.orcamento=D.orcamento||{};D.orcamento.mensal=po.mensal;D.orcamento.total=po.total||po.mensal.reduce((a,b)=>a+(b||0),0);if(po.receitaPrevista)D.orcamento.receitaPrevista=po.receitaPrevista;if(!Array.isArray(D.orcamento.realizado))D.orcamento.realizado=Array(12).fill(null)}
  D.origem='Planejamento estratégico na RUMMO';D.geradoEm=new Date().toISOString();delete D.exemplo;return D}
 document.addEventListener('click',e=>{if(e.target.id!=='planlevar')return;const msg=document.getElementById('planmsg'),fr=document.getElementById('planf');
