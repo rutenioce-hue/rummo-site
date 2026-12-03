@@ -85,6 +85,8 @@ button,.btn{font-family:inherit}
 .cal-atras .calck span,.cal-atras em{color:var(--fo);font-weight:700}.cal-perto em{color:#B87400;font-weight:700}.cal-ok .calck span{text-decoration:line-through;color:var(--cinza)}
 .calls{margin-bottom:6px}.calall summary{cursor:pointer;font-weight:700;padding:8px 0;color:#381A56}
 @media(max-width:620px){.calr{grid-template-columns:1fr auto}.calr em,.calr a{grid-column:auto}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .calpx{background:rgba(255,255,255,.06)}:root:not([data-theme=light]) .calpx.cal-atras{background:rgba(229,83,75,.18)}:root:not([data-theme=light]) .calpx.cal-perto{background:rgba(227,155,45,.18)}:root:not([data-theme=light]) .calr a,:root:not([data-theme=light]) .calall summary{color:#D9F301}:root:not([data-theme=light]) .calck input{accent-color:#D9F301}}
+:root[data-theme=dark] .calpx{background:rgba(255,255,255,.06)}:root[data-theme=dark] .calpx.cal-atras{background:rgba(229,83,75,.18)}:root[data-theme=dark] .calpx.cal-perto{background:rgba(227,155,45,.18)}:root[data-theme=dark] .calr a,:root[data-theme=dark] .calall summary{color:#D9F301}:root[data-theme=dark] .calck input{accent-color:#D9F301}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
 .kpi{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:16px}
 .kpi b{display:block;font:800 clamp(26px,3vw,34px)/1 Montserrat,system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:6px}.kpi span{font-size:13px;color:var(--cinza)}
