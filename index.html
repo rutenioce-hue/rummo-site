@@ -253,6 +253,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--acct);outline-offse
 .cam{height:6px;border-radius:4px;background:var(--trilho);margin:6px 0 2px;max-width:160px;overflow:hidden}.cam i{display:block;height:100%;background:var(--dado);border-radius:4px}.c26 small{display:inline;margin-left:6px}.c26 .cam{display:none}
 .t26 small.s-ok,.c26 small.s-ok{color:light-dark(#0E7A4B,#5BD69A)}.t26 small.s-fo,.c26 small.s-fo{color:var(--fo)}
 .ent3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:10px}.ent3 h4{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}.ent3 h4 i{width:10px;height:10px;border-radius:50%;display:inline-block}.ent3 h4 span{color:var(--cinza);font-weight:600}.ent3 ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px}@media(max-width:760px){.ent3{grid-template-columns:minmax(0,1fr)}}
+.m27{margin-top:16px}.t26 tr.gp td{background:var(--trilho);font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--dado);padding:8px 10px}.t26 tr.gp span{color:var(--cinza);font-weight:600;margin-left:6px}
 .r26l{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}.sec27{font-size:22px;margin:30px 0 0}
 .segs{display:inline-flex;background:var(--trilho);border-radius:12px;padding:4px;gap:2px}.seg{border:0;background:none;padding:8px 16px;border-radius:9px;font-weight:700;color:var(--cinza);cursor:pointer;font:inherit;font-weight:700}.seg.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(20,8,35,.12)}
 .okrtop{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}@media(max-width:760px){.okrtop{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -413,6 +414,10 @@ function comp26(m,v){const u=(m.checkins||[]).filter(c=>c.valor!=null&&c.valor!=
  if(a!=null&&!isNaN(b)){const d=Math.round((b-a)*10)/10,bom=menor?d<0:d>0;h+=d===0?`<small>igual a 2026</small>`:`<small class="${bom?'s-ok':'s-fo'}">${d>0?'▲':'▼'} ${d>0?'+':''}${d.toLocaleString('pt-BR')} em relação a 2026</small>`;
   if(alvo!=null&&alvo!==a){const p=Math.max(0,Math.min(100,Math.round((b-a)/(alvo-a)*100)));h+=`<div class="cam" title="Caminho de 2026 até a meta"><i style="width:${p}%"></i></div><small>${p}% do caminho até a meta</small>`}}
  return {u,h}}
+function metas27(D,id){const metas=D.metas||[],ciclo=D.ciclo||2027;if(!metas.length)return '';
+ const g={};metas.forEach(m=>{(g[m.perspectiva||'Outras']=g[m.perspectiva||'Outras']||[]).push(m)});
+ return `<div class="bl m27"><div class="hd"><div><h3>Metas ${esc(ciclo)}</h3><p class="cap">${metas.length} metas do planejamento, com o último check-in de cada uma</p></div><a class="btn p sm" href="#${id}-metas">Fazer check-in</a></div>
+ <div class="scroll"><table class="t26"><thead><tr><th>Objetivo e indicador</th><th>Meta ${esc(ciclo)}</th><th>Responsável</th><th>Último check-in</th><th>Status</th></tr></thead><tbody>${Object.entries(g).map(([pp,ms])=>`<tr class="gp"><td colspan="5">${esc(pp)} <span>${ms.length}</span></td></tr>`+ms.map(m=>{const u=(m.checkins||[]).slice(-1)[0],c=comp26(m,ref26(D,m));return `<tr><td><b>${esc(m.indicador||m.titulo)}</b>${m.titulo&&m.titulo!==m.indicador?`<small>${esc(m.titulo)}</small>`:''}</td><td>${esc(m.meta||'—')}</td><td>${esc(m.responsavel||'—')}</td><td>${c.u?c.h:'<span class="cap">ainda sem check-in</span>'}</td><td>${stp((u&&u.status)||m.status||'nao_iniciada')}</td></tr>`}).join('')).join('')}</tbody></table></div></div>`}
 function bloco2026(D){const r=D.ref2026;if(!r)return '';const metas=D.metas||[],orc=D.orcamento||{},ciclo=D.ciclo||2027;
  const kr=r.pilares.reduce((a,p)=>a+p[2],0),med=Math.round(r.pilares.reduce((a,p)=>a+p[2]*p[3],0)/Math.max(1,kr));
  const ser=(r.impacto&&r.impacto.serie)||[],mxS=Math.max(1,...ser.map(x=>x[1]));const pico=ser.reduce((a,x)=>x[1]>a[1]?x:a,['',0]);
@@ -470,14 +475,17 @@ function painelImp(id,o,D){
  const aten=metas.filter(m=>['atencao','fora_do_rumo'].includes(stM(m)));
  const proxA=abertas.slice().sort((a,b)=>(a.dataLimite||'9')<(b.dataLimite||'9')?-1:1).slice(0,4);
  const avisoEx=D.exemplo?`<div class="bl aviso-ex"><div><h3 style="margin:0">Você está vendo um exemplo preenchido</h3><p class="cap" style="margin:4px 0 0">Metas, ações e rituais são do planejamento ${esc(ciclo)}. Os check-ins de janeiro a março e o orçamento são fictícios.</p></div><button class="btn p sm" data-act="zerar">Zerar e começar de verdade</button></div>`:'';
- return `${avisoEx}
+ const vis=D.ref2026&&localStorage.getItem('rummo_pvis')==='2026'?'2026':'2027';
+ const segsP=D.ref2026?`<div class="tool" style="margin:18px 0 0"><div class="segs"><button class="seg${vis==='2027'?' on':''}" data-pvis="2027">${esc(ciclo)} · o plano</button><button class="seg${vis==='2026'?' on':''}" data-pvis="2026">Ver 2026 · como foi</button></div></div>`:'';
+ if(vis==='2026')return `${avisoEx}${segsP}<div class="graf g26">${bloco2026(D)}</div>`;
+ return `${avisoEx}${segsP}
  <div class="kpis">
   <div class="kpi kd">${donut([[noRumo,'var(--dado)'],[metas.length-noRumo,'var(--vazio)']],pctRumo+'%')}<div><b>${noRumo} de ${metas.length}</b><span>metas no rumo</span></div></div>
   <div class="kpi"><b>${comCk}<small>/${metas.length}</small></b><span>check-ins de ${mesN(pAt)}</span><div class="bar"><i style="width:${metas.length?comCk/metas.length*100:0}%;background:var(--dado)"></i></div></div>
   <div class="kpi"><b>${feitas}<small>/${acoes.length}</small></b><span>ações concluídas${atras.length?` · <em class="s-fo">${atras.length} atrasada${atras.length>1?'s':''}</em>`:''}</span><div class="bar"><i style="width:${acoes.length?feitas/acoes.length*100:0}%;background:#7FA800"></i></div></div>
   <div class="kpi"><b>${prox?dbr(prox.proximaData).slice(0,5):'—'}</b><span>${prox?'próximo: '+esc(prox.nome):'próximo ritual'}</span></div>
  </div>
- ${D.ref2026?`<div class="graf g26">${bloco2026(D)}</div><h2 class="sec27">Acompanhamento de ${esc(ciclo)}</h2>`:''}
+ ${metas27(D,id)}
  <div class="graf">
   <div class="bl span2"><div class="hd"><div><h3>Evolução das metas</h3><p class="cap">% de metas no rumo a cada mês e quantas tiveram check-in</p></div><div class="leg" style="margin:0"><span><i style="background:var(--dado)"></i>% no rumo</span><span><i style="background:var(--trilho)"></i>check-ins no mês</span></div></div>${per.length?evol:`<p class="vz">A linha aparece depois do primeiro check-in. <a href="#${id}-metas">Fazer check-in</a></p>`}</div>
   <div class="bl"><h3>Status das metas</h3><p class="cap">${metas.length} metas no ano</p><div class="dw">${donut(STO.map(([k])=>[cnt[k]||0,SC[k]]),String(metas.length),'metas')}${leg(cnt)}</div></div>
@@ -622,7 +630,7 @@ function abaOkr(id,D){const M=okrModelo(D),v=localStorage.getItem('rummo_okrv')|
  else if(v==='pessoas')corpo=M.pessoas.map(g=>grupo(g,true)).join('');
  else corpo=M.objs.map((o,i)=>`<details class="okr"${i===0?' open':''}><summary><div class="oh"><div>${o.perspectiva&&o.perspectiva!==o.titulo?`<span class="eyebrow">${esc(o.perspectiva)}</span>`:''}<b class="ot">${esc(o.titulo)}</b><small>${o.responsavel?`Responsável: <b>${esc(o.responsavel)}</b> · `:''}${(o.times||[]).length?`Times: ${o.times.map(esc).join(', ')}`:''}${(o.contribuintes||[]).length?` · Contribuem: ${o.contribuintes.map(esc).join(', ')}`:''}</small></div></div><div class="op"><span>${pctTxt(o.prog)}</span>${barP(o.prog)}<small>${o.comCk} de ${o.krs.length} KRs com check-in</small></div></summary>${o.krs.map(k=>krLinha(k,id)).join('')}</details>`).join('');
  return `<div class="tool" style="margin:18px 0 0"><div class="segs">${tabs}</div><span class="sp"></span><a class="btn p sm" href="#${id}-metas">Fazer check-in</a></div>${topo}<div class="okrs">${corpo||'<p class="cap">Os objetivos e KRs aparecem quando o planejamento definir as metas.</p>'}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-okrv],[data-dirano]');if(!b)return;if(b.dataset.okrv)localStorage.setItem('rummo_okrv',b.dataset.okrv);if(b.dataset.dirano)localStorage.setItem('rummo_dirano',b.dataset.dirano);rota()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-okrv],[data-dirano],[data-pvis]');if(!b)return;if(b.dataset.pvis){localStorage.setItem('rummo_pvis',b.dataset.pvis);rota();return}if(b.dataset.okrv)localStorage.setItem('rummo_okrv',b.dataset.okrv);if(b.dataset.dirano)localStorage.setItem('rummo_dirano',b.dataset.dirano);rota()});
 // ===== Time: organograma e diretório =====
 function abaTime(id,D){const dir=(D&&D.diretorio)||{},anos=Object.keys(dir).filter(a=>(dir[a]||[]).length).sort();
  if(!anos.length)return `<div class="bl" style="margin-top:18px"><h3>Organograma</h3><p class="cap">O organograma aparece aqui quando o planejamento estratégico definir os papéis e as pessoas de cada time (Etapa 1).</p><a class="btn p sm" href="#${id}-planejamento" data-step="e1">Ir para a Etapa 1</a></div>`;
