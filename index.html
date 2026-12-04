@@ -296,7 +296,7 @@ details.pt>summary{list-style:none;cursor:pointer}details.pt>summary::-webkit-de
 @media print{header.top,.menu,.cab,.noprint,.planbar{display:none!important}body{background:#fff}.band{padding:0!important}.bl,.kpi{break-inside:avoid;border-color:#ddd}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#381A56"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RUMMO"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="pal" viewBox="0 0 316 100"><g transform="scale(.916)"><g transform="translate(4 92) skewX(-12)" font-family="Anton,Impact,sans-serif" font-size="100"><text fill="currentColor" letter-spacing="1">RUMMO</text></g><circle cx="322" cy="84" r="10" fill="var(--dot,#D9F301)"/></g></symbol></defs></svg>
-<header class="top"><a href="#" aria-label="RUMMO, início"><svg viewBox="0 0 316 100" role="img" aria-label="RUMMO."><use href="#pal" style="color:#fff"/></svg></a><nav id="sitenav" aria-label="Site"><a href="#plataforma">Plataforma</a><a href="#funcionalidades">Funcionalidades</a><a href="#fases-site">Como funciona</a><a href="#rede">Para financiadores</a><a href="#comecar">Demonstração</a></nav><span class="sp"></span><span id="quem" style="font-size:14px;opacity:.85"></span><button id="sair" hidden>Trocar organização</button><a class="cta" id="btnentrar" href="#entrar" style="background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)">Entrar</a></header>
+<header class="top"><a href="#" aria-label="RUMMO, início"><svg viewBox="0 0 316 100" role="img" aria-label="RUMMO."><use href="#pal" style="color:#fff"/></svg></a><nav id="sitenav" aria-label="Site"><a href="#plataforma">Plataforma</a><a href="#funcionalidades">Funcionalidades</a><a href="#fases-site">Como funciona</a><a href="#rede">Para financiadores</a><a href="#comecar">Demonstração</a></nav><span class="sp"></span><a id="quem" href="#conta" title="Minha conta: trocar senha" style="font-size:14px;opacity:.85;color:inherit;text-decoration:none"></a><button id="sair" hidden>Trocar organização</button><a class="cta" id="btnentrar" href="#entrar" style="background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)">Entrar</a></header>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
 <script>
@@ -358,6 +358,17 @@ function demoView(){modo('app');CUR=null;quem.textContent='Demonstração';sair.
  app.innerHTML=`<iframe id="demof" src="/demo.html" title="Demonstração do planejamento" style="display:block;width:100%;border:0;background:#fff"></iframe>`;
  const f=document.getElementById('demof'),aj=()=>{f.style.height=Math.max(480,innerHeight-f.getBoundingClientRect().top)+'px'};aj();addEventListener('resize',aj);scrollTo(0,0)}
 function caixaLogin(inner){return `<section class="login"><div class="box"><svg viewBox="0 0 316 100" style="width:120px;display:block;margin-bottom:14px;color:var(--azul);--dot:#6B3FA0" aria-hidden="true"><use href="#pal"/></svg>${inner}</div></section>`}
+function contaView(){if(!SESS){location.hash='entrar';return}modo('login');document.title='RUMMO: minha conta';
+ app.innerHTML=caixaLogin(`<h3>Minha conta</h3><p class="cap">Você está conectado como <b>${esc(SESS.user.email)}</b>.</p>
+ <form id="fc"><label for="c1">Nova senha</label><input id="c1" type="password" autocomplete="new-password" minlength="8" required><label for="c2">Repita a nova senha</label><input id="c2" type="password" autocomplete="new-password" minlength="8" required><button class="btn p" type="submit">Trocar senha</button><p id="cerr" class="cap" role="alert" style="margin:12px 0 0"></p></form>
+ <hr style="border:0;border-top:1px solid var(--trilho);margin:20px 0"><p class="cap">Se alguém recebeu seu acesso por engano, troque a senha acima e depois saia de todos os aparelhos. Quem estiver conectado com a sua conta, em qualquer lugar, vai precisar entrar de novo.</p>
+ <button class="btn s" id="sairtodos" type="button">Sair de todos os aparelhos</button><p class="cap" style="margin-top:18px"><a href="#" id="cvolta">Voltar</a></p>`);
+ document.getElementById('cvolta').onclick=e=>{e.preventDefault();irParaOrg()};
+ document.getElementById('fc').onsubmit=async e=>{e.preventDefault();const p1=document.getElementById('c1'),p2=document.getElementById('c2'),er=document.getElementById('cerr');
+  if(p1.value.length<8){er.textContent='A senha precisa ter pelo menos 8 caracteres.';return}if(p1.value!==p2.value){er.textContent='As duas senhas não são iguais.';return}
+  er.textContent='Salvando...';const {error}=await SB.auth.updateUser({password:p1.value});p1.value='';p2.value='';
+  er.textContent=error?'Não consegui trocar: '+error.message:'Senha trocada. Use a nova senha da próxima vez que entrar.'};
+ document.getElementById('sairtodos').onclick=async()=>{const er=document.getElementById('cerr');try{await SB.auth.signOut({scope:'global'})}catch(x){}SESS=null;MINHAS=[];Object.keys(MEM).forEach(k=>delete MEM[k]);location.hash='entrar';login('Você saiu de todos os aparelhos. Entre de novo com sua senha.')}}
 function irParaOrg(){location.hash=MINHAS[0]||'pensando-bem';rota()}
 function login(msg){
  modo('login');document.title='RUMMO: entrar';
@@ -375,7 +386,7 @@ function login(msg){
   if(error){b.disabled=false;b.textContent='Entrar';er.textContent=/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos.':'E-mail ou senha incorretos.';return}
   await carregar();irParaOrg()};
  document.getElementById('esq').onclick=async()=>{const em=document.getElementById('em').value.trim();if(!em){er.textContent='Digite seu e-mail acima e clique de novo em "Esqueci a senha".';return}
-  const {error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:'https://rummo.org/'});er.textContent=error?'Não consegui enviar agora. Tente de novo em alguns minutos.':'Se esse e-mail tiver acesso, enviamos um link para criar uma nova senha.'};
+  const {error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:'https://rummo.org/'});er.textContent=error?(/rate|limit|429|seconds/i.test(error.message+(error.status||''))?'Muitos pedidos de troca de senha em pouco tempo. O envio de e-mails está no limite: espere uma hora e tente uma vez só. ':'Não consegui enviar agora. ')+'(Detalhe: '+error.message+')':'Se esse e-mail tiver acesso, enviamos um link para criar uma nova senha.'};
 }
 function novaSenha(){
  modo('login');document.title='RUMMO: criar senha';
@@ -878,17 +889,17 @@ document.addEventListener('click',e=>{
  if(act==='delmeta'||act==='delacao'){salvar(D);const y=scrollY;rota();scrollTo(0,y)}
 });
 const SECS=['plataforma','funcionalidades','fases-site','rede','comecar'];
-function rota(){const h=location.hash.slice(1);if(SECS.includes(h)){if(!document.getElementById(h))site();document.getElementById(h).scrollIntoView();return}if(h==='entrar')return login(),scrollTo(0,0);if(h==='demo'){if(!SESS){location.hash='entrar';return}return demoView()}let b=h,aba='';for(const [k] of ABAS){if(k&&h.endsWith('-'+k)){b=h.slice(0,-(k.length+1));aba=k}}ORGS[b]?espaco(b,aba):site();scrollTo(0,0)}
+function rota(){const h=location.hash.slice(1);if(SECS.includes(h)){if(!document.getElementById(h))site();document.getElementById(h).scrollIntoView();return}if(h==='entrar')return login(),scrollTo(0,0);if(h==='conta')return contaView(),scrollTo(0,0);if(h==='demo'){if(!SESS){location.hash='entrar';return}return demoView()}let b=h,aba='';for(const [k] of ABAS){if(k&&h.endsWith('-'+k)){b=h.slice(0,-(k.length+1));aba=k}}ORGS[b]?espaco(b,aba):site();scrollTo(0,0)}
 async function sairConta(){if(SB&&SESS)await SB.auth.signOut();SESS=null;MINHAS=[];Object.keys(MEM).forEach(k=>delete MEM[k]);if(location.hash==='#entrar')login();else location.hash='entrar'}
 sair.onclick=()=>{if(location.hash==='#demo'){location.hash='entrar';return}if(SESS)sairConta();else location.hash='entrar'};
 addEventListener('hashchange',()=>{if(/access_token|error_code/.test(location.hash))return;rota()});
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!SB||!SESS||!CUR||!REMOTO.includes(CUR))return;const r=await SB.from('acompanhamento').select('dados').eq('org_id',CUR).maybeSingle();if(r.data){MEM[CUR]=r.data.dados;if(location.hash==='#'+CUR)rota()}});
 (async()=>{
  const h=location.hash,tipo=(h.match(/type=([a-z]+)/)||[])[1],erro=/error_code=/.test(h);
- if(SB){SB.auth.onAuthStateChange((ev,se)=>{SESS=se;if(ev==='PASSWORD_RECOVERY')novaSenha()});try{await carregar()}catch(e){}}
+ let rec=false;if(SB){SB.auth.onAuthStateChange((ev,se)=>{SESS=se;if(ev==='PASSWORD_RECOVERY'){rec=true;novaSenha()}});try{await carregar()}catch(e){}}
  if(/access_token|error_code|type=/.test(h))history.replaceState(null,'',location.pathname+(erro?'#entrar':''));
  if(erro)return login('Esse link expirou ou já foi usado. Digite seu e-mail e clique em "Esqueci a senha" para receber outro.');
- if(tipo==='invite'||tipo==='recovery')return novaSenha();
+ if(rec||tipo==='invite'||tipo==='recovery')return novaSenha();
  rota();
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
