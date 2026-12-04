@@ -618,7 +618,7 @@ async function sincPlan(){
  levarAuto();
 }
 addEventListener('pagehide',()=>{sincPlan()});
-addEventListener('hashchange',()=>{if(PLAN&&PLAN.timer&&!/-planejamento$/.test(location.hash)){sincPlan();clearInterval(PLAN.timer);PLAN.timer=null}});
+addEventListener('hashchange',()=>{if(PLAN&&PLAN.timer&&!/-planejamento$/.test(location.hash)&&!document.getElementById('planf')){sincPlan();clearInterval(PLAN.timer);PLAN.timer=null}});
 addEventListener('message',e=>{const fr=document.getElementById('planf');if(!fr||e.source!==fr.contentWindow)return;const d=e.data||{};if(d.tipo==='ipb2027:metas'&&d.pacote&&d.pacote.formato==='rummo.acompanhamento')levarAuto(d.pacote)});
 function packDesemp(w){try{if(!w||typeof w.pessScore!=='function')return null;const pess=w.eval('(typeof S!=="undefined"&&S.pess)||[]');
  return pess.filter(p=>p.nome).map(p=>{const sc=w.pessScore(p)||{},f=sc.f;let em=null;try{em=f?MESES.map((_,i)=>w.ctAcMes(f,i)):null}catch(e){}
@@ -695,7 +695,7 @@ function abaOkr(id,D){const M=okrModelo(D),v=localStorage.getItem('rummo_okrv')|
  else if(v==='pessoas')corpo=M.pessoas.map(g=>grupo(g,true)).join('');
  else corpo=M.objs.map((o,i)=>`<details class="okr"${i===0?' open':''}><summary><div class="oh"><div>${o.perspectiva&&o.perspectiva!==o.titulo?`<span class="eyebrow">${esc(o.perspectiva)}</span>`:''}<b class="ot">${esc(o.titulo)}</b><small>${o.responsavel?`Responsável: <b>${esc(o.responsavel)}</b> · `:''}${(o.times||[]).length?`Times: ${o.times.map(esc).join(', ')}`:''}${(o.contribuintes||[]).length?` · Contribuem: ${o.contribuintes.map(esc).join(', ')}`:''}</small></div></div><div class="op"><span>${pctTxt(o.prog)}</span>${barP(o.prog)}<small>${o.comCk} de ${o.krs.length} KRs com check-in</small></div></summary>${o.krs.map(k=>krLinha(k,id)).join('')}</details>`).join('');
  return `<div class="tool" style="margin:18px 0 0"><div class="segs">${tabs}</div><span class="sp"></span><a class="btn p sm" href="#${id}-metas">Fazer check-in</a></div>${topo}<div class="okrs">${corpo||'<p class="cap">Os objetivos e KRs aparecem quando o planejamento definir as metas.</p>'}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-okrv],[data-dirano],[data-pvis],[data-gg]');if(!b)return;if(b.dataset.pvis){localStorage.setItem('rummo_pvis',b.dataset.pvis);rota();return}if(b.dataset.gg){localStorage.setItem('rummo_gg',b.dataset.gg);rota();return}if(b.dataset.okrv)localStorage.setItem('rummo_okrv',b.dataset.okrv);if(b.dataset.dirano)localStorage.setItem('rummo_dirano',b.dataset.dirano);rota()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-okrv],[data-dirano],[data-pvis],[data-gg]');if(!b)return;if(b.dataset.pvis){localStorage.setItem('rummo_pvis',b.dataset.pvis);rota();return}if(b.dataset.gg){if(PLAN&&PLAN.timer)sincPlan();localStorage.setItem('rummo_gg',b.dataset.gg);rota();return}if(b.dataset.okrv)localStorage.setItem('rummo_okrv',b.dataset.okrv);if(b.dataset.dirano)localStorage.setItem('rummo_dirano',b.dataset.dirano);rota()});
 // ===== Time: organograma e diretório =====
 function abaTime(id,D){const dir=(D&&D.diretorio)||{},anos=Object.keys(dir).filter(a=>(dir[a]||[]).length).sort();
  if(!anos.length)return `<div class="bl" style="margin-top:18px"><h3>Organograma</h3><p class="cap">O organograma aparece aqui quando o planejamento estratégico definir os papéis e as pessoas de cada time (Etapa 1).</p><a class="btn p sm" href="#${id}-planejamento" data-step="e1">Ir para a Etapa 1</a></div>`;
@@ -709,8 +709,9 @@ function abaTime(id,D){const dir=(D&&D.diretorio)||{},anos=Object.keys(dir).filt
 document.addEventListener('input',e=>{if(e.target.id!=='dirq')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.organo .pn[data-busca]').forEach(p=>{const ok=!q||p.dataset.busca.includes(q);p.classList.toggle('apaga',!ok);p.classList.toggle('acha',!!q&&ok)});if(q)document.querySelectorAll('.organo details.pt').forEach(d=>d.open=true)});
 
 // ===== Contratos =====
-function abaGG(id,D){const t=['desemp','tdr'].includes(localStorage.getItem('rummo_gg'))?localStorage.getItem('rummo_gg'):'contr';
- const segs=`<div class="tool" style="margin:18px 0 0"><div class="segs"><button class="seg${t==='contr'?' on':''}" data-gg="contr">Contratos</button><button class="seg${t==='desemp'?' on':''}" data-gg="desemp">Desempenho</button><button class="seg${t==='tdr'?' on':''}" data-gg="tdr">TDRs 2027</button></div></div>`;
+function abaGG(id,D){const t=['desemp','tdr','lid'].includes(localStorage.getItem('rummo_gg'))?localStorage.getItem('rummo_gg'):'contr';
+ const segs=`<div class="tool" style="margin:18px 0 0"><div class="segs"><button class="seg${t==='contr'?' on':''}" data-gg="contr">Contratos</button><button class="seg${t==='desemp'?' on':''}" data-gg="desemp">Desempenho</button><button class="seg${t==='tdr'?' on':''}" data-gg="tdr">TDRs 2027</button><button class="seg${t==='lid'?' on':''}" data-gg="lid">Liderança e PDI</button></div></div>`;
+ if(t==='lid')return segs+`<p class="cap" style="margin:12px 0 8px">Avaliem as lideranças pelo perfil do líder que vocês definiram, marquem quem exerce liderança e montem o PDI 2027 de cada pessoa. Tudo fica salvo no planejamento e vai para os documentos.</p><div class="planbar noprint"><div class="st" id="planst">Abrindo a Liderança...</div><span id="planmsg" class="st" role="status"></span></div><iframe id="planf" title="Liderança e PDI" class="planlid"></iframe>`;
  return segs+(t==='desemp'?abaDesemp(id,D):t==='tdr'?abaTdr(id,D):abaContr(id,D))}
 function abaTdr(id,D){const T=D&&D.tdr;if(!T||!(T.cargos||[]).length)return `<div class="bl" style="margin-top:16px"><h3>TDRs 2027</h3><p class="cap">Os termos de referência aparecem quando o planejamento tiver as funções de 2027 com entregas e competências (Etapa 3).</p><a class="btn p sm" href="#${id}-planejamento" data-step="e3">Abrir a Etapa 3</a></div>`;
  return `<div class="tool" style="margin:14px 0 0"><p class="cap" style="margin:0">${T.cargos.length} cargo${T.cargos.length>1?"s":""} de 2027. Os TDRs são gerados do planejamento e se atualizam sozinhos.</p><span class="sp"></span><button class="btn p sm" data-tdrp="todos">Imprimir todos</button></div>
@@ -809,7 +810,7 @@ function abaMetas(D){
 }
 function abaAcoes(D){
  const hoje=new Date().toISOString().slice(0,10);
- return barraFerr()+`<p class="cap">${D.acoes.length} ações. Atualize o status direto na lista.</p>`+D.acoes.map((a,i)=>({a,i})).sort((x,y)=>(x.a.dataLimite||'9')<(y.a.dataLimite||'9')?-1:1).map(({a,i})=>{const at=a.status!=='concluida'&&a.dataLimite&&a.dataLimite<hoje;return `<div class="card"><div class="t"><div><b>${esc(a.acao)}</b><div class="meta">${[a.responsavel,a.evidencia].filter(Boolean).map(esc).join(' · ')}</div></div><span class="d ${at?'s-fo':''}" style="font-weight:700;font-size:14px">${at?'Atrasada · ':''}${dbr(a.dataLimite)}</span></div>
+ return barraFerr()+`<p class="cap">${D.acoes.length} ações. Atualize o status direto na lista.</p>`+D.acoes.map((a,i)=>({a,i})).sort((x,y)=>(x.a.dataLimite||'9')<(y.a.dataLimite||'9')?-1:1).map(({a,i})=>{const at=a.status!=='concluida'&&a.dataLimite&&a.dataLimite<hoje;return `<div class="card"><div class="t"><div><b>${esc(a.acao)}</b><div class="meta">${a.fonte?`<span class="tg">${esc(a.fonte)}</span> `:''}${[a.responsavel,a.prazo&&!/^\d{4}-/.test(a.prazo)?a.prazo:'',a.evidencia].filter(Boolean).map(esc).join(' · ')}</div></div><span class="d ${at?'s-fo':''}" style="font-weight:700;font-size:14px">${at?'Atrasada · ':''}${dbr(a.dataLimite)}</span></div>
  <form class="fm" data-form="acao" data-i="${i}"><label>Status<select name="status" data-auto="1">${optS(a.status)}</select></label><label>Responsável<input name="responsavel" value="${esc(a.responsavel||'')}"></label><label>Prazo<input type="date" name="dataLimite" value="${esc(a.dataLimite||'')}"></label><button class="btn s sm">Salvar</button><button type="button" class="btn lk sm" data-act="delacao" data-i="${i}">Excluir</button></form></div>`}).join('')+
  `<div class="card"><b>Nova ação</b><form class="fm" data-form="novaacao"><label class="w2">Ação<input name="acao" required></label><label>Responsável<input name="responsavel"></label><label>Prazo<input type="date" name="dataLimite"></label><button class="btn p sm">Adicionar</button></form></div>`;
 }
@@ -847,6 +848,7 @@ function espaco(id,aba){
  <div class="cab">${marcaOrg(o,id)}<div><h1>${esc(o.nome)}</h1><p>${esc(o.desc)}</p></div></div>
  ${corpo}</div></section></div></div>`;
  if(id==='pensando-bem'){garantir2026(id);if(aba!=='planejamento')setTimeout(()=>sincPlanoFundo(id),400)}
+ if(aba==='contratos'&&document.getElementById('planf')){try{const U=JSON.parse(localStorage.getItem('ipb2027_ui')||'{}');U.step='contr';U.ggTab='lid';localStorage.setItem('ipb2027_ui',JSON.stringify(U))}catch(x){}PLAN_GO=null;iniciarPlan(id)}
  if(aba==='planejamento'){app.querySelector('.cab').style.display='none';app.querySelector('section').classList.add('planfull');iniciarPlan(id)}
 }
 const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).replace(/\./g,'').replace(',','.'));return isNaN(n)?null:n};
