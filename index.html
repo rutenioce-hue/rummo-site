@@ -374,7 +374,7 @@ function contaView(){if(!SESS){location.hash='entrar';return}modo('login');docum
   er.textContent='Salvando...';const {error}=await SB.auth.updateUser({password:p1.value});p1.value='';p2.value='';
   er.textContent=error?'Não consegui trocar: '+error.message:'Senha trocada. Use a nova senha da próxima vez que entrar.'};
  document.getElementById('sairtodos').onclick=async()=>{const er=document.getElementById('cerr');try{await SB.auth.signOut({scope:'global'})}catch(x){}SESS=null;MINHAS=[];Object.keys(MEM).forEach(k=>delete MEM[k]);location.hash='entrar';login('Você saiu de todos os aparelhos. Entre de novo com sua senha.')}}
-function irParaOrg(){location.hash=MINHAS[0]||'pensando-bem';rota()}
+function irParaOrg(){const o=MINHAS[0]||'pensando-bem';location.hash=cmSoOrg(o)?o+'-comunic':o;rota()}
 function login(msg){
  modo('login');document.title='RUMMO: entrar';
  if(SESS&&MINHAS.length){
@@ -418,9 +418,10 @@ const SB=window.supabase?window.supabase.createClient('https://butugpfnjxftixiis
 const REMOTO=['pensando-bem'];let SESS=null,MINHAS=[];const MEM={};
 async function carregar(){
  if(!SB)return;const {data}=await SB.auth.getSession();SESS=data.session;if(!SESS){MINHAS=[];return}
- const m=await SB.from('membros').select('org_id');MINHAS=(m.data||[]).map(x=>x.org_id);
+ let m=await SB.from('membros').select('org_id,papel,pessoa');if(m.error)m=await SB.from('membros').select('org_id');MINHAS=(m.data||[]).map(x=>x.org_id);
  const r=await SB.from('acompanhamento').select('org_id,dados');(r.data||[]).forEach(x=>{MEM[x.org_id]=x.dados});
- for(const id of Object.keys(MEM))if(MEM[id]&&MEM[id].gerarExemplo){MEM[id]=gerarExemplo(MEM[id]);salvar(MEM[id],id)}
+ for(const x of (m.data||[]))if(REMOTO.includes(x.org_id))await cmCarregar(x.org_id,x.papel,x.pessoa);
+  for(const id of Object.keys(MEM))if(MEM[id]&&MEM[id].gerarExemplo){MEM[id]=gerarExemplo(MEM[id]);salvar(MEM[id],id)}
 }
 function gerarExemplo(D){
  let sd=7;const rnd=()=>{sd=sd*16807%2147483647;return sd/2147483647},pick=a=>a[Math.floor(rnd()*a.length)];
@@ -796,7 +797,7 @@ let CUR=null;
 const ABAS=[['','Painel'],['planejamento','Planejamento estratégico'],['fases','Passo a passo'],['metas','Metas e check-ins'],['acoes','Plano tático'],['rituais','Rituais'],['orcamento','Orçamento'],['okr','Objetivos e KRs'],['contratos','Gente e Gestão'],['comunic','Impact'],['docs','Documentos'],['time','Time'],['relatorio','Relatório do mês'],['ben','Fale com o Ben']];
 const MENU=[['','Painel'],['Planejamento',[['planejamento','Planejamento estratégico','Visão geral da jornada'],['planejamento:config','Ponto de partida','Identidade e combinados'],['planejamento:diag','Diagnóstico 2026','O que aprendemos'],['planejamento:e1','Etapa 1','Papéis e governança'],['planejamento:e2','Etapa 2','Metas, indicadores e BSC'],['planejamento:e3','Etapa 3','Orçamento e equipe'],['planejamento:e4','Etapa 4','Rotina dos sócios'],['planejamento:rev','Revisão','Decisões e pendências'],['planejamento:docs','Documentos','Relatório, caderno e resumo'],['planejamento:proj27','Projetos e Beco','Fechar com a equipe na próxima semana'],['fases','Passo a passo','As 5 fases da RUMMO']]],['Acompanhamento',[['metas','Metas e check-ins','Atualizar o mês de cada meta'],['comunic','Impact','Marketing e captação: campanhas, demandas e 1 a 1'],['acoes','Plano tático','Ações, responsáveis e prazos'],['rituais','Rituais','Registrar reuniões e decisões'],['orcamento','Orçamento','Planejado e realizado'],['okr','Objetivos e KRs','Visão por empresa, times e pessoas'],['contratos','Gente e Gestão','Contratos e desempenho da equipe'],['docs','Documentos','Biblioteca por área, pronta para imprimir'],['time','Time','Organograma e diretório']]],['Ben',[['relatorio','Relatório do mês','Resumo pronto para o conselho'],['ben','Fale com o Ben','Tire dúvidas sobre o plano']]]];
 function menuHtml(id,aba){return `<nav class="menu" aria-label="Seções">${MENU.map(([k,l])=>{if(!Array.isArray(l))return `<a class="mi" href="#${id}"${aba===k?' aria-current="page"':''}>${l}</a>`;const on=l.some(x=>x[0].split(':')[0]===aba);return `<details class="dd"><summary class="mi${on?' on':''}"><span class="lg">${k}</span><span class="sh">${({Planejamento:'Planejar',Acompanhamento:'Acompanhar'})[k]||k}</span> <span aria-hidden="true">▾</span></summary><div class="pop">${l.map(([kk,ll,dd])=>{const [ab,st]=kk.split(':');return `<a href="#${id}-${ab}"${st?` data-step="${st}"`:''}${aba===kk?' aria-current="page"':''}${st?' class="sub"':''}><b>${ll}</b><small>${dd}</small></a>`}).join('')}</div></details>`}).join('')}</nav>`}
-function ladoHtml(id,o,aba){const cur=aba||'';return `<aside class="side" id="side" aria-label="Menu"><div class="sorg">${marcaOrg(o,id)}<b>${esc(o.nome)}</b><button class="scol" data-act="recolher" title="Recolher menu" aria-label="Recolher menu">«</button></div><nav class="snav">${MENU.map(([k,l])=>{if(!Array.isArray(l))return `<a class="si top1" href="#${id}"${cur===k?' aria-current="page"':''}><span class="ic">◧</span>${l}</a>`;return `<details class="sg" open><summary>${k}<span class="car" aria-hidden="true">▾</span></summary>${l.map(([kk,ll,dd])=>{const [ab,st]=kk.split(':');const atual=st?false:cur===ab;return `<a class="si${st?' sub':''}" href="#${id}-${ab}"${st?` data-step="${st}"`:''}${atual?' aria-current="page"':''} title="${esc(dd)}">${ll}</a>`}).join('')}</details>`}).join('')}</nav><button class="scol2" data-act="recolher">« Recolher menu</button></aside><div class="sscrim" data-act="fecharmenu"></div>`}
+function ladoHtml(id,o,aba){const cur=aba||'',MN=cmSoOrg(id)?[['Impact',[['comunic','Impact','Marketing e captação']]]]:MENU;return `<aside class="side" id="side" aria-label="Menu"><div class="sorg">${marcaOrg(o,id)}<b>${esc(o.nome)}</b><button class="scol" data-act="recolher" title="Recolher menu" aria-label="Recolher menu">«</button></div><nav class="snav">${MN.map(([k,l])=>{if(!Array.isArray(l))return `<a class="si top1" href="#${id}"${cur===k?' aria-current="page"':''}><span class="ic">◧</span>${l}</a>`;return `<details class="sg" open><summary>${k}<span class="car" aria-hidden="true">▾</span></summary>${l.map(([kk,ll,dd])=>{const [ab,st]=kk.split(':');const atual=st?false:cur===ab;return `<a class="si${st?' sub':''}" href="#${id}-${ab}"${st?` data-step="${st}"`:''}${atual?' aria-current="page"':''} title="${esc(dd)}">${ll}</a>`}).join('')}</details>`}).join('')}</nav><button class="scol2" data-act="recolher">« Recolher menu</button></aside><div class="sscrim" data-act="fecharmenu"></div>`}
 function shellCls(){return innerWidth<=900?'':(localStorage.getItem('rummo_menu')==='col'?' col':'')}
 function alternarMenu(){const sh=document.getElementById('shell');if(!sh)return;if(innerWidth<=900){sh.classList.toggle('aberto')}else{const c=sh.classList.toggle('col');localStorage.setItem('rummo_menu',c?'col':'')}setTimeout(ajustarPlan,260)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="recolher"],[data-act="fecharmenu"],#mtog');if(b){e.preventDefault();const sh=document.getElementById('shell');if(b.dataset.act==='fecharmenu'){sh&&sh.classList.remove('aberto');return}alternarMenu();return}
@@ -1048,7 +1049,32 @@ function cmMarcaHtml(c){const m=c.marca||{};const tem=CM_MK.some(([k])=>m[k])||m
 function cmMarcaForm(c){const m=c.marca||{};
  return `<fieldset class="w2 cmfs"><legend>Marca</legend><div class="fm" style="margin:0">${CM_MK.map(([k,l])=>`<label class="w2">${l}<input name="mk_${k}" value="${esc(m[k]||'')}"></label>`).join('')}<label class="w2">Papel de cada canal (um por linha: canal | papel)<textarea name="mk_canaisPapel" rows="4">${esc(m.canaisPapel||'')}</textarea></label><label class="w2">Linha editorial (uma por linha: território | o que falar | formato | canal | frequência | chamada)<textarea name="mk_linha" rows="6">${esc(m.linha||'')}</textarea></label></div></fieldset>`}
 
-function cmD(D){if(!D.comunic)D.comunic=cmSeed();const C=D.comunic;['prioridades','pessoas','frentes','campanhas','demandas','avaliacoes','umaum','rotina','autoav','contas'].forEach(k=>{if(!Array.isArray(C[k]))C[k]=[]});cmMigrar(C);cmMigrar3(C);if(!C.fonteOk){const fo={f_pf:'Trackmob',f_rel:'Trackmob e CRM no Asana',f_pj:'CRM no Asana (funil de empresas)',f_edit:'Asana'};C.frentes.forEach(f=>{if(f.fonte==null&&fo[f.id])f.fonte=fo[f.id]});C.fonteOk=1}cmContasMig(C);cmMarcaMig(C);return C}
+const CMI={};window.__cmi=CMI;
+const cmSoOrg=org=>((CMI[org]||{}).papel==='impact');
+const cmSo=()=>cmSoOrg(CUR);
+async function cmCarregar(org,papel,pessoa){const I={ok:false,papel:papel||'admin',pessoa:pessoa||''};CMI[org]=I;
+ try{const r=await SB.from('impact').select('dados').eq('org_id',org).maybeSingle();if(r.error)return;I.ok=true;I.pub=r.data?r.data.dados:null;
+  if(I.papel!=='impact'){const s=await SB.from('impact_socios').select('dados').eq('org_id',org).maybeSingle();I.soc=s.data?s.data.dados:null}
+  const a=await SB.from('impact_autoav').select('pessoa,dados').eq('org_id',org);I.auto=(a.data||[]).map(x=>x.dados)}catch(e){I.ok=false}}
+function cmSalvar(D){const I=CMI[CUR];if(!I||!I.ok){if(!cmSo())salvar(D);return}
+ const C=I.C;if(!C)return;const socio=I.papel!=='impact',falha=r=>{if(r&&r.error&&typeof alertaErro==='function')alertaErro()};
+ if(socio){try{const it=Object.assign({},C.itens||{});C.pessoas.filter(p=>!p.lider).forEach(p=>{const x=cmItens(D,p);if(x.en.length||x.sk.length)it[p.nome]={en:x.en,sk:x.sk,cargo:x.cg?x.cg.nome:''}});C.itens=it}catch(e){}}
+ const pub=Object.assign({},C);delete pub.umaum;delete pub.avaliacoes;delete pub.autoav;
+ const em=new Date().toISOString(),quem=SESS&&SESS.user?SESS.user.id:null,org=CUR;I.pub=pub;
+ SB.from('impact').upsert({org_id:org,dados:pub,atualizado_em:em,atualizado_por:quem}).then(falha);
+ if(socio)SB.from('impact_socios').upsert({org_id:org,dados:{umaum:C.umaum,avaliacoes:C.avaliacoes},atualizado_em:em,atualizado_por:quem}).then(falha);
+ const rows=C.autoav.filter(a=>socio||a.pessoa===I.pessoa).map(a=>({org_id:org,pessoa:a.pessoa,dados:a,atualizado_em:em,atualizado_por:quem}));
+ if(rows.length)SB.from('impact_autoav').upsert(rows).then(falha);
+ if(socio)salvar(D)}
+function cmBase(D){const I=CMI[CUR];if(!I||!I.ok)return;
+ if(!I.C){let C;if(I.pub)C=Object.assign(JSON.parse(JSON.stringify(I.pub)),{umaum:(I.soc||{}).umaum||[],avaliacoes:(I.soc||{}).avaliacoes||[],autoav:JSON.parse(JSON.stringify(I.auto||[]))});
+  else if(I.papel!=='impact'&&D.comunic){C=JSON.parse(JSON.stringify(D.comunic));I.migrar=1}
+  else if(I.papel!=='impact'){C=cmSeed();I.migrar=1}
+  else C=null;I.C=C}
+ if(I.C)D.comunic=I.C}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||typeof SB==='undefined'||!SB||!SESS||!CUR||!CMI[CUR]||!CMI[CUR].ok)return;const I=CMI[CUR];await cmCarregar(CUR,I.papel,I.pessoa);if(/-comunic$/.test(location.hash))rota()});
+
+function cmD(D){cmBase(D);if(!D.comunic)D.comunic=cmSeed();const C=D.comunic;['prioridades','pessoas','frentes','campanhas','demandas','avaliacoes','umaum','rotina','autoav','contas'].forEach(k=>{if(!Array.isArray(C[k]))C[k]=[]});cmMigrar(C);cmMigrar3(C);if(!C.fonteOk){const fo={f_pf:'Trackmob',f_rel:'Trackmob e CRM no Asana',f_pj:'CRM no Asana (funil de empresas)',f_edit:'Asana'};C.frentes.forEach(f=>{if(f.fonte==null&&fo[f.id])f.fonte=fo[f.id]});C.fonteOk=1}cmContasMig(C);cmMarcaMig(C);return C}
 const cmHoje=()=>new Date().toISOString().slice(0,10);
 const cmFeito=s=>s==='publicado'||s==='medido';
 const cmAtras=x=>!cmFeito(x.status)&&x.prazo&&x.prazo<cmHoje();
@@ -1066,8 +1092,8 @@ function cmFaixa(n){return n==null?'':n<2?['s-fo','Plano de melhoria']:n<3?['s-a
 const CM_IC={visao:'M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z',contas:'M4 21V8l8-5 8 5v13M9 21v-6h6v6',frentes:'M4 19l5-6 4 3 7-9M15 7h5v5',equipe:'M16 11a3 3 0 1 0-3-3M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5 9a5 5 0 0 1 10 0m3-1a5 5 0 0 1 5 1',rotina:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',campanhas:'M3 11l14-6v14L3 13zM7 13v5h3',quadro:'M4 4h4v16H4zm6 0h4v10h-4zm6 0h4v7h-4z',auto:'M9 11l2 2 4-4M5 4h14v16H5z',umaum:'M4 5h16v10H8l-4 4z',avaliacao:'M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.3-.9z'};
 const CM_NAV=[['Painel',[['visao','Visão do ano'],['contas','Contas'],['frentes','Frentes e metas']]],['Execução',[['campanhas','Campanhas'],['quadro','Quadro de demandas']]],['Time',[['equipe','Papéis'],['rotina','Rotina do time'],['auto','Autoavaliação'],['umaum','Feedback 1 a 1'],['avaliacao','Avaliação mensal']]]];
 function cmBadges(C){const b={};try{const A=cmAlertas(C);b.visao=[A.length,A.some(a=>a[0]==='s-fo')?'fo':'at'];const at=C.demandas.filter(cmAtras).length;if(at)b.quadro=[at,'fo'];const ca=C.contas.filter(c=>cmCtStats(C,c).al.length).length;if(ca)b.contas=[ca,'at'];const mes=cmMesAt(C),fb=C.frentes.filter(f=>cmSt((f.real||[])[mes],(f.meta||[])[mes])[0]==='s-fo').length;if(fb)b.frentes=[fb,'fo'];const ap=C.pessoas.filter(p=>!p.lider&&!C.autoav.some(a=>a.pessoa===p.nome)).length;if(ap)b.auto=[ap,'at']}catch(e){}return b}
-function abaCom(id,D){const C=cmD(D);const ok=CM_NAV.flatMap(g=>g[1].map(x=>x[0]));const t0=localStorage.getItem('rummo_cm');const t=ok.includes(t0)?t0:'visao';const B=cmBadges(C);
- const nav=`<nav class="cmnav" aria-label="Impact">${CM_NAV.map(([g,L])=>`<div class="cmng"><span class="cmnl">${g}</span>${L.map(([k,l])=>`<button class="cmni${t===k?' on':''}" data-cm="${k}"${t===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CM_IC[k]}"/></svg><span>${l}</span>${B[k]&&B[k][0]?`<em class="cmbd ${B[k][1]}">${B[k][0]}</em>`:''}</button>`).join('')}</div>`).join('')}</nav>`;
+function abaCom(id,D){const so=cmSo(),I=CMI[id];if(so&&I&&I.ok&&!I.pub)return `<div class="bl" style="margin-top:18px"><h3>Quase lá</h3><p class="cap">O Rutenio precisa abrir o Impact uma vez com o login dele para liberar o seu acesso. Depois disso, é só atualizar esta página.</p></div>`;if(so&&I&&!I.ok)return `<div class="bl" style="margin-top:18px"><h3>Acesso em configuração</h3><p class="cap">Seu acesso ao Impact ainda está sendo configurado. Fale com o Rutenio.</p></div>`;const C=cmD(D);if(I&&I.migrar&&!so){I.migrar=0;setTimeout(()=>cmSalvar(D),0)}const NAV=so?CM_NAV.map(([g,L])=>[g,L.filter(x=>!['umaum','avaliacao'].includes(x[0]))]):CM_NAV;const ok=NAV.flatMap(g=>g[1].map(x=>x[0]));const t0=localStorage.getItem('rummo_cm');const t=ok.includes(t0)?t0:'visao';const B=cmBadges(C);
+ const nav=`<nav class="cmnav" aria-label="Impact">${NAV.map(([g,L])=>`<div class="cmng"><span class="cmnl">${g}</span>${L.map(([k,l])=>`<button class="cmni${t===k?' on':''}" data-cm="${k}"${t===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CM_IC[k]}"/></svg><span>${l}</span>${B[k]&&B[k][0]?`<em class="cmbd ${B[k][1]}">${B[k][0]}</em>`:''}</button>`).join('')}</div>`).join('')}</nav>`;
  const msg=window.__cmMsg;window.__cmMsg='';
  return `<div class="cmlay">${nav}<div class="cmmain"><p id="err" class="cap" style="color:var(--acct);margin:0">${esc(msg||'')}</p>${({visao:cmVisao,contas:cmContas,auto:cmAuto,rotina:cmRotina,umaum:cmUmaum,campanhas:cmCamps,quadro:cmQuadro,frentes:cmFrentes,avaliacao:cmAval,equipe:cmEquipe}[t])(C,D)}</div></div>`}
 const CM_COR={'s-ok':'#1F9D63','s-at':'#E09A1A','s-fo':'#D23B46','':'var(--acct)'};
@@ -1093,7 +1119,7 @@ function cmAlertas(C){const A=[],mes=cmMesAt(C);
  C.frentes.forEach(f=>{const st=cmSt((f.real||[])[mes],(f.meta||[])[mes]);if(st[0]==='s-fo')A.push(['s-fo',f.nome+': abaixo da meta','frentes'])});
  const semMeta=C.frentes.filter(f=>(f.meta||[])[mes]==null).length;if(semMeta)A.push(['s-at',`${semMeta} frente${semMeta>1?'s':''} sem meta de ${MESES[mes]}`,'frentes']);
  C.contas.forEach(c=>{const s=cmCtStats(C,c);if(c.esfAlvo!=null&&s.hT&&Math.abs(s.pct-c.esfAlvo)>10)A.push(['s-at',`${c.nome}: ${s.pct}% do tempo (combinado ${c.esfAlvo}%)`,'contas'])});
- C.pessoas.filter(p=>!p.lider).forEach(p=>{if(!C.autoav.some(a=>a.pessoa===p.nome))A.push(['s-at',`Autoavaliação de ${p.nome} pendente`,'auto',p.nome])});
+ C.pessoas.filter(p=>!p.lider&&(!cmSo()||p.nome===(CMI[CUR]||{}).pessoa)).forEach(p=>{if(!C.autoav.some(a=>a.pessoa===p.nome))A.push(['s-at',`Autoavaliação de ${p.nome} pendente`,'auto',p.nome])});
  return A}
 function cmVisao(C){
  const capt=C.campanhas.reduce((a,c)=>a+(typeof c.realR==='number'?c.realR:0),0),novos=C.campanhas.reduce((a,c)=>a+(typeof c.realD==='number'?c.realD:0),0);
@@ -1152,7 +1178,7 @@ const cmBasTxt=p=>(p.basico||[]).map(x=>[x.d,x.f,x.p].filter(Boolean).join(' | '
 const cmBasTab=p=>(p.basico||[]).length?`<div class="scroll"><table class="orc cmrub"><thead><tr><th>Entrega fixa</th><th>Frequência</th><th>Padrão de pronto</th></tr></thead><tbody>${p.basico.map(x=>`<tr><td><b>${esc(x.d)}</b></td><td>${esc(x.f||'')}</td><td>${esc(x.p||'')}</td></tr>`).join('')}</tbody></table></div>`:'';
 function cmEquipe(C,D){
  return `<p class="cap" style="margin-top:14px">O Impact responde ao Rutenio. Ele decide o quê e para quê; cada pessoa decide o como dentro do seu papel. As entregas fixas são o básico bem feito, cobrado todo mês. Ajuste o TDR em Funções no planejamento e clique em Puxar para trazer a versão nova.</p>`+C.pessoas.map((p,i)=>{const fr=C.frentes.filter(f=>f.dono===p.nome).map(f=>f.nome),ab=C.demandas.filter(x=>x.resp===p.nome&&!cmFeito(x.status)).length;
- return `<div class="card"><div class="t"><div style="display:flex;gap:12px;align-items:center"><span class="av">${esc(ini2(p.nome))}</span><div><b>${esc(p.nome)}</b>${p.lider?' <span class="tg">Líder</span>':''}<div class="meta">${esc(p.cargo||'')}${p.respondeA?' · Responde a: <b>'+esc(p.respondeA)+'</b>':''}</div></div></div><div class="meta">${ab} demandas abertas</div></div><p style="margin:8px 0 0">${esc(p.papel||'')}</p>${fr.length?`<div class="tags">${fr.map(f=>`<span class="tg">Dona da frente: ${esc(f)}</span>`).join('')}</div>`:''}${cmBasTab(p)}${p.lider?'':(()=>{const c=cmCargo(D,p);return `<div class="tool" style="margin:10px 0 0;align-items:flex-end">${cmFuncSel(D,p)}<button class="btn s sm" data-cmact="puxar" data-i="${i}">Puxar entregas do TDR</button><span class="cap" style="margin:0">${c?(p.tdrEm?'Puxado em '+dbr(p.tdrEm):''):'Escolha a função para puxar'}</span></div>`})()}
+ return `<div class="card"><div class="t"><div style="display:flex;gap:12px;align-items:center"><span class="av">${esc(ini2(p.nome))}</span><div><b>${esc(p.nome)}</b>${p.lider?' <span class="tg">Líder</span>':''}<div class="meta">${esc(p.cargo||'')}${p.respondeA?' · Responde a: <b>'+esc(p.respondeA)+'</b>':''}</div></div></div><div class="meta">${ab} demandas abertas</div></div><p style="margin:8px 0 0">${esc(p.papel||'')}</p>${fr.length?`<div class="tags">${fr.map(f=>`<span class="tg">Dona da frente: ${esc(f)}</span>`).join('')}</div>`:''}${cmBasTab(p)}${p.lider?'':(()=>{const c=cmCargo(D,p);return `<div class="tool" style="margin:10px 0 0;align-items:flex-end">${cmFuncSel(D,p)}${cmSo()?'':`<button class="btn s sm" data-cmact="puxar" data-i="${i}">Puxar entregas do TDR</button>`}<span class="cap" style="margin:0">${c?(p.tdrEm?'Puxado em '+dbr(p.tdrEm):''):'Escolha a função para puxar'}</span></div>`})()}
  <details><summary>Editar papel e entregas fixas</summary><form class="fm" data-form="cmpes" data-i="${i}"><label>Nome<input name="nome" value="${esc(p.nome)}" required></label><label>Cargo<input name="cargo" value="${esc(p.cargo||'')}"></label><label>Responde a<input name="respondeA" value="${esc(p.respondeA||'')}"></label>${p.lider?'':`<label>Função no planejamento<select name="funcao"><option value="">Achar pelo nome</option>${cmOpt(cmCargos(D).map(c=>[c.id,c.nome+(c.ocup?' ('+c.ocup+')':'')]),p.funcao||'')}</select></label>`}<label class="w2">Papel na equipe<textarea name="papel" rows="2">${esc(p.papel||'')}</textarea></label><label class="w2">Entregas fixas, uma por linha: entrega | frequência | padrão de pronto<textarea name="basico" rows="6">${esc(cmBasTxt(p))}</textarea></label><button class="btn p sm">Salvar</button>${p.lider?'':`<button type="button" class="btn lk sm" data-cmact="delpes" data-i="${i}">Remover</button>`}</form></details></div>`}).join('')+
  `<div class="card"><b>Adicionar pessoa</b><form class="fm" data-form="cmnovapes"><label>Nome<input name="nome" required></label><label>Cargo<input name="cargo"></label><label>Responde a<input name="respondeA" value="Rutenio"></label><label class="w2">Papel na equipe<input name="papel"></label><button class="btn p sm">Adicionar</button></form></div>`}
 const cmTok=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/y/g,'i').split(/[^a-z]+/).filter(Boolean);
@@ -1188,11 +1214,12 @@ function cmCargo(D,p){const L=cmCargos(D);if(p.funcao){const c=L.find(x=>x.id===
 function cmEntCargo(c){if(!c)return [];if((c.ent||[]).length)return c.ent;if(!c.body)return [];const el=document.createElement('div');el.innerHTML=String(c.body).replace(/%%IMG\d+%%/g,'');
  const L=[];el.querySelectorAll('div').forEach(d=>{const st=d.getAttribute('style')||'';if(/margin:\s*3px 0 0 8px/.test(st)){const g=d.parentElement&&d.parentElement.querySelector('b');const t=d.textContent.replace(/^\s*(✓|nova|muda)\s*/,'').replace(/\s*\([^)]*\)\s*$/,'').trim();if(t)L.push({g:g?g.textContent.trim():'',d:t,q:'',p:''})}});
  if(!L.length)el.querySelectorAll('li').forEach(li=>{const t=li.textContent.trim();if(t)L.push({g:'',d:t,q:'',p:''})});return L.slice(0,40)}
-function cmItens(D,p){const dz=cmDz(D,p),cg=cmCargo(D,p),k=t=>cmTok(t).join(' ');const ce=cmEntCargo(cg);
+function cmItens(D,p){if(cmSo()){const x=((D.comunic||{}).itens||{})[p.nome]||{};return {dz:null,cg:x.cargo?{nome:x.cargo}:null,en:x.en||[],sk:x.sk||[],novo:false}}
+const dz=cmDz(D,p),cg=cmCargo(D,p),k=t=>cmTok(t).join(' ');const ce=cmEntCargo(cg);
  const novo=cg&&ce.length&&(!dz||!dz.av||!dz.av.en.length||k(dz.cargo)!==k(cg.nome));
  const en=novo?[...new Set(ce.map(x=>x.d))]:((dz&&dz.av&&dz.av.en)||[]);
  return {dz,cg,en,sk:(dz&&dz.av&&dz.av.sk)||[],novo}}
-const cmFuncSel=(D,p,form)=>{const L=cmCargos(D),c=cmCargo(D,p);return L.length?`<form class="fm" data-form="cmfuncao" data-p="${esc(p.nome)}" style="max-width:520px"><label>Função de ${esc(p.nome)} no planejamento<select name="funcao" data-auto="1"><option value="">Achar sozinho</option>${cmOpt(L.map(x=>[x.id,x.nome+(x.ocup?' ('+x.ocup+')':'')]),p.funcao||(c&&c.id)||'')}</select></label></form>`:`<p class="cap">Os TDRs ainda não chegaram do planejamento. Abra o Planejamento estratégico uma vez e volte aqui.</p>`};
+const cmFuncSel=(D,p,form)=>{if(cmSo())return '';const L=cmCargos(D),c=cmCargo(D,p);return L.length?`<form class="fm" data-form="cmfuncao" data-p="${esc(p.nome)}" style="max-width:520px"><label>Função de ${esc(p.nome)} no planejamento<select name="funcao" data-auto="1"><option value="">Achar sozinho</option>${cmOpt(L.map(x=>[x.id,x.nome+(x.ocup?' ('+x.ocup+')':'')]),p.funcao||(c&&c.id)||'')}</select></label></form>`:`<p class="cap">Os TDRs ainda não chegaram do planejamento. Abra o Planejamento estratégico uma vez e volte aqui.</p>`};
 function cmPuxar(D,C,i){const p=C.pessoas[i];if(!p)return '';const c=cmCargo(D,p);
  if(!c)return `Não achei a função de ${p.nome} nos TDRs do planejamento. Escolha a função em "Editar papel" e puxe de novo.`;
  let L=cmEntCargo(c).map(x=>({d:x.d,f:x.q||'',p:[x.g&&x.g!==x.d?x.g:'',x.alt||''].filter(Boolean).join(' · ')}));
@@ -1201,7 +1228,7 @@ function cmPuxar(D,C,i){const p=C.pessoas[i];if(!p)return '';const c=cmCargo(D,p
 const cmDz=(D,p)=>cmAcha(D.desempenho,'nome',p.nome);
 const cmPct=(list,obj)=>{const av=list.filter(s=>obj[s]!=null&&obj[s]!=='');return av.length?Math.round(av.reduce((t,s)=>t+(+obj[s]),0)/(2*av.length)*100):null};
 const CM_FBQ=[['fortes','Pontos fortes'],['desenv','Pontos de desenvolvimento'],['entregas','Desempenho nas entregas'],['postura','Postura e comportamento'],['cultura','Aderência à cultura'],['potencial','Potencial de desenvolvimento'],['rec','Recomendações dos sócios']];
-function cmAuto(C,D){const time=C.pessoas.filter(p=>!p.lider);if(!time.length)return '<p class="cap">Cadastre a equipe em Papéis.</p>';
+function cmAuto(C,D){const so=cmSo(),eu=(CMI[CUR]||{}).pessoa;const time=C.pessoas.filter(p=>!p.lider&&(!so||p.nome===eu));if(so&&!time.length)return `<p class="cap">Seu login ainda não está ligado ao seu nome em Papéis. Peça ao Rutenio para conferir.</p>`;if(!time.length)return '<p class="cap">Cadastre a equipe em Papéis.</p>';
  const p=time.find(x=>x.nome===localStorage.getItem('rummo_cmauto'))||time[0],{dz,cg,en,sk,novo}=cmItens(D,p);
  const a=C.autoav.find(x=>x.pessoa===p.nome&&x.ciclo==='2026')||{ent:{},comp:{},notas:{}},rev=sessionStorage.getItem('rummo_cmrev')===p.nome,L=dz&&dz.av;
  const sel=(nm,v)=>`<select name="${nm}"><option value="">–</option>${CM_ENT.map(([k,l])=>`<option value="${k}"${String(v)===k?' selected':''}>${l}</option>`).join('')}</select>`;
@@ -1217,7 +1244,7 @@ function cmAuto(C,D){const time=C.pessoas.filter(p=>!p.lider);if(!time.length)re
  ${sk.length?`<fieldset class="w2 cmfs"><legend>Competências</legend><div class="fm" style="margin:0">${sk.map((x,j)=>`<label>${esc(x)}${sel('c'+j,(a.comp||{})[x])}</label>`).join('')}</div></fieldset>`:''}
  <fieldset class="w2 cmfs"><legend>Os 6 critérios (1 a 5)</legend><div class="fm" style="margin:0">${CM_ESC.map(([k,l,q])=>`<label title="${esc(q)}">${esc(l)}<select name="n_${k}"><option value="">–</option>${[1,2,3,4,5].map(v=>`<option value="${v}"${(a.notas||{})[k]===v?' selected':''}>${v} · ${esc(CM_REF[v])}</option>`).join('')}</select></label>`).join('')}</div></fieldset>
  <label class="w2">O que mais me orgulho de ter entregue<textarea name="orgulho" rows="2">${esc(a.orgulho||'')}</textarea></label><label class="w2">Onde preciso de apoio<textarea name="apoio" rows="2">${esc(a.apoio||'')}</textarea></label><label class="w2">O que quero entregar a mais em 2027<textarea name="mais" rows="2">${esc(a.mais||'')}</textarea></label><button class="btn p sm">Salvar autoavaliação</button></form></div>
- ${feito?`<div class="bl" style="margin-top:16px"><div class="t" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0">Comparativo</h3>${L?`<button class="btn ${rev?'s':'p'} sm noprint" data-cmrev="${esc(p.nome)}">${rev?'Esconder a avaliação dos sócios':'Mostrar a avaliação dos sócios'}</button>`:''}</div>
+ ${feito&&!so?`<div class="bl" style="margin-top:16px"><div class="t" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0">Comparativo</h3>${L?`<button class="btn ${rev?'s':'p'} sm noprint" data-cmrev="${esc(p.nome)}">${rev?'Esconder a avaliação dos sócios':'Mostrar a avaliação dos sócios'}</button>`:''}</div>
  <p class="cap">${rev?'Diferenças marcadas mostram onde conversar primeiro.':'A avaliação dos sócios fica escondida até vocês abrirem juntos no 1 a 1.'}</p>
  <div class="kpis"><div class="kpi"><b>${cmPct(en,a.ent||{})??'–'}${cmPct(en,a.ent||{})!=null?'%':''}</b><span>Entregas, na visão dela${rev&&L?' · sócios: '+(dz.ent??'–')+'%':''}</span></div><div class="kpi"><b>${cmPct(sk,a.comp||{})??'–'}${cmPct(sk,a.comp||{})!=null?'%':''}</b><span>Competências, na visão dela${rev&&L?' · sócios: '+(dz.com??'–')+'%':''}</span></div></div>
  <div class="scroll"><table class="orc cmrub"><thead><tr><th>Item</th><th>Ela</th>${rev?'<th>Sócios</th><th>Leitura</th>':''}</tr></thead><tbody>
@@ -1260,17 +1287,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cm],[data-
  if(b.dataset.cmrev){if(sessionStorage.getItem('rummo_cmrev')===b.dataset.cmrev)sessionStorage.removeItem('rummo_cmrev');else sessionStorage.setItem('rummo_cmrev',b.dataset.cmrev);const y=scrollY;rota();scrollTo(0,y);return}
  if(b.dataset.cm11){localStorage.setItem('rummo_cm11',b.dataset.cm11);const y=scrollY;rota();scrollTo(0,y);return}
  if(b.dataset.cm){e.preventDefault();localStorage.setItem('rummo_cm',b.dataset.cm);if(b.dataset.cmp)localStorage.setItem('rummo_cmauto',b.dataset.cmp);if(b.dataset.cmcamp!=null){localStorage.setItem('rummo_cmcamp',b.dataset.cmcamp);localStorage.removeItem('rummo_cmpes')}rota();return}
- const act=b.dataset.cmact,i=+b.dataset.i,D=lerImp(CUR);if(!D)return;const C=cmD(D);
+ const act=b.dataset.cmact,i=+b.dataset.i,D=lerImp(CUR)||vazio(CUR);const C=cmD(D);
  if(act==='prok'){const p=C.prioridades[i];if(p)p.ok=b.checked}
  else if(act==='puxar')window.__cmMsg=cmPuxar(D,C,i);
  else{if(b.dataset.ok!=='1'){e.preventDefault();b.dataset.ok='1';b.textContent='Clique de novo para confirmar';return}
   if(act==='delfr'){const fr=C.frentes[i];if(fr){C.demandas.forEach(x=>{if(x.frente===fr.id)x.frente='lid'});C.rotina.forEach(x=>{if(x.frente===fr.id)x.frente='lid'})}C.frentes.splice(i,1)}if(act==='delrot')C.rotina.splice(i,1);if(act==='delconta'){const c=C.contas[i];if(c){C.demandas.forEach(x=>{if(x.conta===c.id)x.conta=''});C.rotina.forEach(x=>{if(x.conta===c.id)x.conta=''})}C.contas.splice(i,1)}if(act==='delpr')C.prioridades.splice(i,1);if(act==='delcamp'){const c=C.campanhas[i];if(c)C.demandas.forEach(x=>{if(x.campanha===c.id)x.campanha=''});C.campanhas.splice(i,1)}if(act==='deldem')C.demandas.splice(i,1);if(act==='delpes')C.pessoas.splice(i,1)}
- salvar(D);const y=scrollY;rota();scrollTo(0,y)});
+ cmSalvar(D);const y=scrollY;rota();scrollTo(0,y)});
 document.addEventListener('change',e=>{const s=e.target.closest('[data-cmfil]');if(!s)return;localStorage.setItem({camp:'rummo_cmcamp',pes:'rummo_cmpes',mes:'rummo_cmmes',conta:'rummo_cmconta'}[s.dataset.cmfil],s.value);const y=scrollY;rota();scrollTo(0,y)});
 function espaco(id,aba){
  if(!SESS){location.hash='entrar';return}
  if(REMOTO.includes(id)&&!MINHAS.includes(id)){modo('login');app.innerHTML=caixaLogin(`<h3>Sem acesso</h3><p class="cap">Seu login não tem acesso a esta organização. Fale com quem administra a conta.</p><button class="btn s" onclick="sairConta()">Sair</button>`);return}
- modo('app');CUR=id;const o=ORGS[id];quem.textContent=SESS&&REMOTO.includes(id)?SESS.user.email:o.nome;sair.hidden=false;sair.textContent=SESS?'Sair':'Trocar organização';document.title='RUMMO: '+o.nome;
+ if(cmSoOrg(id)&&aba!=='comunic'){location.hash=id+'-comunic';return}
+  modo('app');CUR=id;const o=ORGS[id];quem.textContent=SESS&&REMOTO.includes(id)?SESS.user.email:o.nome;sair.hidden=false;sair.textContent=SESS?'Sair':'Trocar organização';document.title='RUMMO: '+o.nome;
  const D=lerImp(id);let corpo;
  if(aba==='fases')corpo=fasesHtml(id,o);
  else if(aba==='planejamento')corpo=abaPlan(id);
@@ -1305,8 +1333,7 @@ document.addEventListener('submit',e=>{
  if(k==='registro'){const r=D.rituais[i];r.registros=r.registros||[];if(v.texto.trim())r.registros.push({data:v.data,texto:v.texto.trim(),autor:v.autor.trim()});if(v.proxima)r.proximaData=v.proxima}
  if(k==='novorit')D.rituais.push({id:uid('rit'),nome:v.nome.trim(),quando:v.quando.trim(),proximaData:v.proximaData,registros:[]});
  if(k==='orc'){D.orcamento.realizado=MESES.map((_,j)=>num(v['r'+j]));D.orcamento.mensal=MESES.map((_,j)=>num(v['p'+j])||0);D.orcamento.total=D.orcamento.mensal.reduce((a,b)=>a+b,0)}
- if(k.startsWith('cm'))cmSubmit(D,k,v,f);
- salvar(D);const y=scrollY;rota();scrollTo(0,y);
+ if(k.startsWith('cm')){cmSubmit(D,k,v,f);cmSalvar(D)}else salvar(D);const y=scrollY;rota();scrollTo(0,y);
 });
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.auto)e.target.form.requestSubmit()});
 document.addEventListener('click',e=>{
