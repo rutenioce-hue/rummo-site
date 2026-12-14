@@ -1,0 +1,31 @@
+# Acessa o banco da RUMMO a cada 3 dias para o Supabase (plano gratuito)
+# não pausar o projeto por inatividade. Se o banco já estiver pausado,
+# a execução falha e o GitHub avisa por e-mail.
+name: Manter Supabase acordado
+
+on:
+  schedule:
+    - cron: "0 9 */3 * *" # 6h no horário de Brasília
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar o banco
+        env:
+          SB_URL: https://butugpfnjxftixiisvgu.supabase.co
+          # Chave pública (publishable), a mesma que já está no index.html.
+          SB_KEY: sb_publishable_PqSLNMVAgP1SNEoKJ6MViw_9m6Kgzj6
+        run: |
+          code=$(curl -s -o resposta.txt -w "%{http_code}" \
+            -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" \
+            "$SB_URL/rest/v1/planejamento?select=chave&limit=1")
+          echo "Resposta do Supabase: HTTP $code"
+          head -c 300 resposta.txt; echo
+          if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then
+            echo "Banco acordado."
+          else
+            echo "::error::O Supabase não respondeu (HTTP $code). O projeto pode estar pausado: entre em supabase.com/dashboard e toque em Restore project."
+            exit 1
+          fi
