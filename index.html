@@ -2167,8 +2167,8 @@ function agItens(D,ano){const L=[],hoje=hojeL();
  const y=String(ano);
  (D.acoes||[]).forEach((a,i)=>{if(agVal(a.dataLimite)&&a.dataLimite.slice(0,4)===y)add({d:a.dataLimite.slice(0,10),cat:'prazo',t:a.acao,sub:['Plano tático',a.responsavel].filter(Boolean).join(' · '),quem:a.responsavel||'',src:'acao',i,feito:a.status==='concluida',atras:a.status!=='concluida'&&a.dataLimite<hoje})});
  (Array.isArray(D.cal)?D.cal:[]).forEach(c=>{if(agVal(c.data)&&c.data.slice(0,4)===y)add({d:c.data,cat:'prazo',t:c.t,sub:'Calendário de fechamento',src:'cal',id:c.id,feito:!!(c.feito||c.auto),atras:!(c.feito||c.auto)&&c.data<hoje})});
- const C=agImp(D);if(C){(C.campanhas||[]).forEach(c=>{if(!agVal(c.ini))return;const fim=agVal(c.fim)?c.fim:c.ini;if(c.ini.slice(0,4)>y||fim.slice(0,4)<y)return;add({d:c.ini,fim:fim>c.ini?fim:'',cat:'imp',t:'Campanha: '+c.nome,sub:[c.resp,c.obj].filter(Boolean).join(' · '),quem:(c.resp||'')+' | Impact',src:'camp',id:c.id,feito:c.status==='concluida'})});
-  (C.demandas||[]).forEach(d=>{if(agVal(d.prazo)&&d.prazo.slice(0,4)===y)add({d:d.prazo.slice(0,10),cat:'imp',t:d.titulo,sub:['Quadro de demandas',d.resp].filter(Boolean).join(' · '),quem:(d.resp||'')+' | Impact',src:'dem',id:d.id,menor:true,feito:['publicado','medido'].includes(d.status)})});
+ const C=agImp(D);if(C){(C.campanhas||[]).forEach(c=>{if(!agVal(c.ini))return;const fim=agVal(c.fim)?c.fim:c.ini;if(c.ini.slice(0,4)>y||fim.slice(0,4)<y)return;add({d:c.ini,fim:fim>c.ini?fim:'',cat:'imp',t:'Campanha: '+c.nome,sub:[c.resp,c.obj].filter(Boolean).join(' · '),quem:(c.resp||'')+' | Comercial',src:'camp',id:c.id,feito:c.status==='concluida'})});
+  (C.demandas||[]).forEach(d=>{if(agVal(d.prazo)&&d.prazo.slice(0,4)===y)add({d:d.prazo.slice(0,10),cat:'imp',t:d.titulo,sub:['Quadro de demandas',d.resp].filter(Boolean).join(' · '),quem:(d.resp||'')+' | Comercial',src:'dem',id:d.id,menor:true,feito:['publicado','medido'].includes(d.status)})});
   (C.aniv||[]).forEach(a=>{if(/^\d{2}-\d{2}$/.test(a.dia||''))add({d:(a.dia==='02-29'&&ano%4?y+'-02-28':y+'-'+a.dia),cat:'aniv',t:'Aniversário: '+a.nome,sub:a.tipo||'',src:'aniv',id:a.id,menor:true})})}
  agFeriados(ano).forEach(([d,t])=>add({d,cat:'fer',t,src:'fer'}));
  return L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.hora||'99')<(b.hora||'99')?-1:1)}
@@ -2176,7 +2176,7 @@ function agItens(D,ano){const L=[],hoje=hojeL();
 const agN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function agGente(D){const P=new Map(),E=new Set(),dir=(D&&D.diretorio)||{},anos=Object.keys(dir).filter(a=>(dir[a]||[]).length).sort(),nos=anos.length?dir[anos[anos.length-1]]:[];
  nos.forEach(n=>{if(n.tipo==='setor'){if(n.nome)E.add(n.nome);return}if(n.time)E.add(n.time);if(n.nome&&!n.aberta){const k=agN(n.nome).split(' ')[0];if(!P.has(k))P.set(k,{nome:String(n.nome).split(' ')[0],time:n.time||''})}});
- const C=agImp(D||{});if(C&&Array.isArray(C.pessoas)){E.add('Impact');C.pessoas.forEach(p=>{const k=agN(p.nome).split(' ')[0];if(!P.has(k))P.set(k,{nome:p.nome,time:'Impact'})})}
+ const C=agImp(D||{});if(C&&Array.isArray(C.pessoas)){E.add('Comercial');C.pessoas.forEach(p=>{const k=agN(p.nome).split(' ')[0];if(!P.has(k))P.set(k,{nome:p.nome,time:'Comercial'})})}
  ((D&&D.agenda)||[]).concat((D&&D.rituais)||[]).forEach(e=>{if(e.equipe)E.add(e.equipe)});
  return {pessoas:[...P.values()].sort((a,b)=>a.nome.localeCompare(b.nome)),equipes:[...E].sort((a,b)=>a.localeCompare(b))}}
 const AG_TODOS=/\btod[oa]s?\b|time inteiro|equipe inteira|geral/;
@@ -2363,7 +2363,7 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
  rota();
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').then(r=>r.update()).catch(()=>{});
-const RUMMO_V='2026-12-14b';
+const RUMMO_V='2026-12-14c';
 async function rummoVer(){if(location.protocol!=='https:')return;try{const t=await (await fetch('/?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/RUMMO_V='([^']+)'/);if(m&&m[1]!==RUMMO_V&&!document.querySelector('form:focus-within'))location.reload()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rummoVer()});addEventListener('pageshow',e=>{if(e.persisted)rummoVer()});setTimeout(rummoVer,4000);
 }
