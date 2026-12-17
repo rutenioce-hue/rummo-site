@@ -373,6 +373,22 @@ details.kmais{border:1px solid var(--linha);border-radius:12px;padding:8px 12px}
 .cmen-g span{display:block;font-size:12px;color:var(--cinza)}
 .cmen-g span.s-fo{color:#D23B46;font-weight:600}
 .cmen-r .cmtags{margin-top:8px}
+.cmct2{border-top:5px solid var(--ct)}
+.cmct2-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cmct2-h .cmen-p b{color:var(--ink)}.cmct2-h .cmen-p small{display:block;max-width:220px}
+.cmct2-obj{margin:8px 0 10px;font-size:15px}
+.cmct2-sec{background:rgba(128,128,128,.06);border-radius:12px;padding:12px 14px;margin-top:10px}
+.cmct2-sec h4{margin:0 0 10px;font-size:14px}
+.cmct2-fun{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cmct2-fl{display:flex;justify-content:space-between;align-items:baseline}.cmct2-fl span{font-weight:700}.cmct2-fl b{font-size:20px;color:var(--ct)}
+.cmct2-fun p{margin:2px 0 0;font-size:13px;color:var(--cinza);line-height:1.4}
+.cmct2-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(60px,1fr) 52px;align-items:center;gap:10px;font-size:14px;padding:3px 0}
+.cmct2-row .cmbar{margin:0}.cmct2-row>b{text-align:right}
+.cmct2-row small{display:block;font-size:12px;color:var(--cinza)}
+.cmct2-sn{font-size:15px!important;color:var(--cinza)!important}
+.cmct2-ft{margin:8px 0 0;font-size:13px;color:var(--cinza)}
+.cmct2-tt{font-size:14px;margin-bottom:2px}
+@media (max-width:700px){.cmct2-fun{grid-template-columns:1fr}.cmct2-row{grid-template-columns:minmax(0,1fr) 70px 44px;font-size:13px}}
 .tg.cmtct{background:rgba(123,75,168,.12);color:#7B4BA8}
 @media (max-width:700px){.cmen{padding:12px}.cmen-g{grid-template-columns:1fr 1fr;gap:8px}.cmen-g b{font-size:16px}.cmen-p b{font-size:21px}}.cmfr .card{margin:0}.cmrit li{line-height:1.45}.fm.cmrot{grid-template-columns:minmax(0,2.6fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.7fr) auto auto;margin-top:6px}@media(max-width:860px){.fm.cmrot{grid-template-columns:repeat(2,minmax(0,1fr))}.fm.cmrot label:first-child{grid-column:1/-1}}.fm input[type=checkbox],.cmpr input[type=checkbox]{width:auto;min-height:0;margin:0 6px 0 0}details.kcard .meta{font-size:12.5px}.cmrot{padding-left:18px;list-style:decimal}.cmrub td,.cmrub th{font-size:13px;vertical-align:top;text-align:left}
 .cmx-seg{display:flex;gap:6px;flex-wrap:wrap}.cmx-seg button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--linha);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}.cmx-seg button small{color:var(--cinza);font-weight:800;margin-left:2px}.cmx-seg button.on{background:var(--azul);color:#fff;border-color:var(--azul)}.cmx-seg button.on small{color:var(--coral)}
@@ -1244,18 +1260,20 @@ function cmContas(C){
  const S=C.contas.map(c=>({c,s:cmCtStats(C,c)}));
  const tab=`<div style="margin-top:14px">${cmEnergia(C,0)}</div>`;
  const bar=(L,cor)=>L.map(([n,p])=>{const v=Math.max(0,Math.min(100,+String(p||'').replace(',','.')||0));return `<div style="margin:4px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(n)}</span><b>${v}%</b></div><div style="height:6px;border-radius:4px;background:rgba(128,128,128,.18)"><i style="display:block;height:6px;border-radius:4px;width:${v}%;background:${cor}"></i></div></div>`}).join('');
- const cards=S.map(({c,s},i)=>{const m=c.meta||[],r=c.real||[];
-  return `<div class="card"><div class="t"><div><b style="font-size:17px">${esc(c.nome)}</b><div class="meta">${esc(c.tipo||'')} · responde: <b>${esc(c.resp||'a definir')}</b></div></div><div style="text-align:right"><b style="font-size:20px">${s.rl!=null?cmNum(s.rl):'–'}</b><div class="meta">${esc(c.ind||'')} em ${MESES[s.mes]}${s.mt!=null?', meta '+cmNum(s.mt):''}</div></div></div>
-  <p style="margin:8px 0 0">${esc(c.objetivo||'')}</p>
-  <div class="cmct" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:12px">
-   <div><h4 style="margin:0 0 4px">Onde concentrar o esforço</h4>${bar([['Atrair: '+(c.atrair||''),c.atrairP],['Converter: '+(c.converter||''),c.converterP],['Fidelizar: '+(c.fidelizar||''),c.fidelizarP]],'#7B4BA8')}</div>
-   <div><h4 style="margin:0 0 4px">Canais</h4>${bar(cmLinhas(c.canais).map(a=>[a[0],a[1]]),'#D9A400')}</div>
-   <div><h4 style="margin:0 0 4px">Time nesta conta</h4><div class="meta">${cm1(s.h)} h por semana, ${s.pct}% do tempo do time${c.esfAlvo!=null?` (combinado: ${c.esfAlvo}%)`:''}</div><ul class="hist cmrit">${Object.entries(s.notaP).map(([p,o])=>`<li><b>${esc(p)}</b>: ${cm1(o.h)} h · ${o.q} entrega${o.q===1?'':'s'}${o.n!=null?` · nota ${cm1(o.n)}`:''}</li>`).join('')||'<li>Ninguém com horas ou entregas aqui ainda. Ajuste em Rotina do time.</li>'}</ul></div>
-  </div>
+ const cards=S.map(({c,s},i)=>{const m=c.meta||[],r=c.real||[],cor=CM_CTCOR[i%CM_CTCOR.length],un=c.un==='R$'?'R$ ':'',pct=v=>Math.max(0,Math.min(100,+String(v??'').replace(',','.')||0));
+  const fun=[['Atrair',c.atrair,c.atrairP],['Converter',c.converter,c.converterP],['Fidelizar',c.fidelizar,c.fidelizarP]];
+  const can=cmLinhas(c.canais).map(a=>[a[0],pct(a[1])]).sort((x,y)=>y[1]-x[1]);
+  const pp=Object.entries(s.notaP).sort((x,y)=>y[1].h-x[1].h),hmx=Math.max(1,...pp.map(o=>o[1].h));
+  return `<div class="card cmct2" style="--ct:${cor}"><div class="cmct2-h"><div class="cmen-n"><b style="font-size:19px">${esc(c.nome)}</b><small>${esc(c.tipo||'')} · responde ${esc(c.resp||'a definir')}</small></div><div class="cmen-p"><b${s.rl!=null?'':' class="cmct2-sn"'}>${s.rl!=null?un+cmNum(s.rl):'Sem número'}</b><small>${esc(c.ind||'Resultado')} em ${MESES[s.mes]}${s.mt!=null?' · meta '+un+cmNum(s.mt):''}</small></div></div>
+  ${c.objetivo?`<p class="cmct2-obj">${esc(c.objetivo)}</p>`:''}
+  ${s.al.length?`<div class="cmtags" style="margin:0 0 4px">${s.al.map(a=>`<span class="tg cmtat">${esc(a)}</span>`).join('')}</div>`:''}
+  <div class="cmct2-sec"><h4>1. Onde concentrar o esforço</h4><div class="cmct2-fun">${fun.map(([l,t,v])=>`<div><div class="cmct2-fl"><span>${l}</span><b>${pct(v)}%</b></div><div class="cmbar"><i style="width:${pct(v)}%;background:${cor}"></i></div><p>${esc(t||'Ainda não definido')}</p></div>`).join('')}</div></div>
+  <div class="cmct2-sec"><h4>2. Canais, do mais ao menos importante</h4>${can.length?can.map(([n,v])=>`<div class="cmct2-row"><span>${esc(n)}</span><div class="cmbar"><i style="width:${v}%;background:#D9A400"></i></div><b>${v}%</b></div>`).join(''):'<p class="cap" style="margin:0">Nenhum canal definido. Preencha em "Editar conta".</p>'}</div>
+  <div class="cmct2-sec"><h4>3. Time nesta conta</h4><div class="cmct2-tt"><b>${cm1(s.h)} h</b> por semana · <b>${s.pct}%</b> do tempo do time${c.esfAlvo!=null?` · combinado <b>${c.esfAlvo}%</b>`:''}</div>${cmBarra(s.pct,c.esfAlvo!=null&&Math.abs(s.pct-c.esfAlvo)>10?'s-at':'s-ok',c.esfAlvo)}
+   ${pp.length?pp.map(([p,o])=>`<div class="cmct2-row"><span><b>${esc(p)}</b><small>${o.q} entrega${o.q===1?'':'s'}${o.n!=null?' · nota '+cm1(o.n):''}</small></span><div class="cmbar"><i style="width:${o.h/hmx*100}%;background:${cor}"></i></div><b>${cm1(o.h)} h</b></div>`).join(''):'<p class="cap" style="margin:0">Ninguém com horas ou entregas aqui ainda. Ajuste em Rotina do time.</p>'}
+   <p class="cmct2-ft">No quadro: ${s.ab} abertas · ${s.at} atrasadas${s.nt!=null?` · nota média ${cm1(s.nt)}`:''}. O número sai de: ${esc(c.fonte||'a definir')}.</p></div>
   <details style="margin-top:10px"><summary><b>Entregas fixas e leitura do analista</b></summary><h4 style="margin:8px 0 4px">Entregas fixas</h4><ul class="hist cmrit">${cmLinhas(c.entregas).map(a=>`<li><b>${esc(a[0])}</b>${a[1]?' · '+esc(a[1]):''}${a[2]?' · '+esc(a[2]):''}</li>`).join('')||'<li>Nenhuma ainda.</li>'}</ul>
-  <div class="meta" style="margin-top:6px">Quadro: ${s.ab} abertas · ${s.at} atrasadas${s.nt!=null?` · nota média ${cm1(s.nt)}`:''} · De onde sai o número: ${esc(c.fonte||'a definir')}</div>
   ${c.leitura?`<div class="bl" style="margin-top:10px;padding:10px 12px;border-left:3px solid #7B4BA8"><b>Leitura do analista.</b> ${esc(c.leitura)}</div>`:''}</details>
-  ${s.al.length?`<div class="cmtags">${s.al.map(a=>`<span class="tg cmtat">${esc(a)}</span>`).join('')}</div>`:''}
   ${cmMarcaHtml(c)}
   <details><summary>Editar conta, metas e realizado</summary><form data-form="cmconta" data-i="${i}"><div class="scroll"><table class="orc"><thead><tr><th>Mês</th><th>Meta</th><th>Realizado</th></tr></thead><tbody>${MESES.map((x,k)=>`<tr><td>${x}</td><td><input name="m${k}" inputmode="decimal" value="${m[k]??''}" aria-label="Meta ${x}"></td><td><input name="r${k}" inputmode="decimal" value="${r[k]??''}" aria-label="Realizado ${x}"></td></tr>`).join('')}</tbody></table></div>
   <div class="fm"><label class="w2">Nome<input name="nome" value="${esc(c.nome)}" required></label><label>Tipo<input name="tipo" value="${esc(c.tipo||'')}"></label><label>Quem responde<select name="resp">${cmOpt(cmNomes(C),c.resp)}</select></label><label class="w2">Objetivo<textarea name="objetivo" rows="2">${esc(c.objetivo||'')}</textarea></label><label class="w2">Número principal<input name="ind" value="${esc(c.ind||'')}"></label><label>Unidade<input name="un" value="${esc(c.un||'')}"></label><label>Tempo do time combinado (%)<input name="esfAlvo" inputmode="decimal" value="${c.esfAlvo??''}"></label><label class="w2">De onde sai o número<input name="fonte" value="${esc(c.fonte||'')}"></label>
